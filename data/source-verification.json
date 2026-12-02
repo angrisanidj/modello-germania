@@ -3,8 +3,8 @@
   "source": "Wahlrecht.de",
   "status": "verified",
   "mode": "automated",
-  "verifiedAt": "2026-11-30T08:07:27.118657Z",
-  "asOfDate": "2026-11-29",
+  "verifiedAt": "2026-12-02T02:09:24.226080Z",
+  "asOfDate": "2026-12-01",
   "windowDays": 14,
   "staleAfterHours": 36,
   "parserVersion": 2,
@@ -24,7 +24,7 @@
     },
     {
       "institute": "Forsa",
-      "date": "2026-11-24"
+      "date": "2026-12-01"
     },
     {
       "institute": "Forschungsgruppe Wahlen",
@@ -32,11 +32,7 @@
     },
     {
       "institute": "INSA",
-      "date": "2026-11-29"
-    },
-    {
-      "institute": "YouGov",
-      "date": "2026-11-17"
+      "date": "2026-12-01"
     }
   ],
   "note": "Verifica upstream automatizzata. Verde atteso solo con freshness valida e coerenza fonte → dataset → motore; ogni giallo dopo il primo run automatico è un'anomalia da verificare."
