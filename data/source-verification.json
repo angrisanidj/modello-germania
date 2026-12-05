@@ -3,8 +3,8 @@
   "source": "Wahlrecht.de",
   "status": "verified",
   "mode": "automated",
-  "verifiedAt": "2026-12-04T07:51:13.939473Z",
-  "asOfDate": "2026-12-03",
+  "verifiedAt": "2026-12-05T20:23:33.784111Z",
+  "asOfDate": "2026-12-05",
   "windowDays": 14,
   "staleAfterHours": 36,
   "parserVersion": 2,
@@ -17,10 +17,6 @@
     {
       "institute": "Allensbach",
       "date": "2026-11-28"
-    },
-    {
-      "institute": "Verian",
-      "date": "2026-11-20"
     },
     {
       "institute": "Forsa",
@@ -36,7 +32,7 @@
     },
     {
       "institute": "INSA",
-      "date": "2026-12-01"
+      "date": "2026-12-05"
     },
     {
       "institute": "pollytix",
