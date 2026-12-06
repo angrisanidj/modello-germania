@@ -3614,57 +3614,85 @@ async function socialCardHemicycleImage(){
   const nat=svgNaturalSize(svg), markup=svgMarkupForExport(svg,nat.w,nat.h), url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(markup);
   return {img:await loadImage(url),w:nat.w,h:nat.h};
 }
+async function socialCardFonts(){
+  // la card usa gli stessi caratteri della pagina: si attende che siano caricati prima di disegnare
+  if(!document.fonts?.load)return;
+  try{await Promise.all(['600 66px Lora','600 40px Lora','400 20px Inter','500 20px Inter','600 20px Inter','700 20px Inter'].map(f=>document.fonts.load(f)))}catch(e){console.warn('Caratteri della card non caricati:',e)}
+}
+const SC_BG='#100e0d',SC_T1='#f4f0e8',SC_T2='#b8b0a4',SC_T3='#8a8278',SC_LINE='rgba(255,255,255,.10)';
+const SC_SERIF='Lora, Georgia, "Times New Roman", serif',SC_SANS='Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
+function socialCardDateLabel(d){try{return new Date(d).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})}catch{return fmtDate(d)}}
+function socialCardStripes(ctx,W,h){const b=h/3;ctx.fillStyle='#000';ctx.fillRect(0,0,W,b);ctx.fillStyle='#dd0000';ctx.fillRect(0,b,W,b);ctx.fillStyle='#ffce00';ctx.fillRect(0,b*2,W,b)}
+function socialCardHemicycle(ctx,pr,cx,cy,scale){
+  // lo stesso emiciclo della pagina (hemicyclePoints, SEAT_ORDER), disegnato direttamente sul canvas
+  const queue=[];for(const key of SEAT_ORDER){for(let i=0;i<(pr.seats[key]||0);i++)queue.push(key)}while(queue.length<TOTAL_SEATS)queue.push('other');
+  const pts=hemicyclePoints(),r=4.15*scale;
+  pts.forEach((pt,i)=>{const p=partyByKey(queue[i]);ctx.fillStyle=p?screenPartyColor(p.color):'#3a3532';ctx.beginPath();ctx.arc(cx+(pt.x-300)*scale,cy+(pt.y-270)*scale,r,0,Math.PI*2);ctx.fill()});
+}
+function socialCardSeatTable(ctx,rows,x,y,w,rowH,size){
+  socialCardText(ctx,'voti',x+w-size*4.6,y-size*.9,`500 ${Math.round(size*.72)}px ${SC_SANS}`,SC_T3,'right');
+  socialCardText(ctx,'seggi',x+w,y-size*.9,`500 ${Math.round(size*.72)}px ${SC_SANS}`,SC_T3,'right');
+  rows.forEach((r,i)=>{
+    const yy=y+i*rowH;
+    ctx.strokeStyle=SC_LINE;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,yy-size*.25);ctx.lineTo(x+w,yy-size*.25);ctx.stroke();
+    ctx.fillStyle=screenPartyColor(r.p.color);ctx.beginPath();ctx.arc(x+size*.32,yy+size*.62,size*.3,0,Math.PI*2);ctx.fill();
+    socialCardText(ctx,r.p.label,x+size*1.05,yy+size*.98,`600 ${size}px ${SC_SANS}`,SC_T1);
+    socialCardText(ctx,Number.isFinite(r.vote)?pct(r.vote):'—',x+w-size*4.6,yy+size*.98,`500 ${Math.round(size*.95)}px ${SC_SANS}`,SC_T2,'right');
+    socialCardText(ctx,r.seats,x+w,yy+size*1.02,`700 ${Math.round(size*1.15)}px ${SC_SANS}`,SC_T1,'right');
+  });
+}
+function socialCardMinorLine(rows,main){
+  const keys=new Set(main.map(r=>r.key));
+  const under=rows.filter(r=>!keys.has(r.key)&&r.key!=='ssw'&&r.seats===0&&Number.isFinite(r.vote)&&r.vote>=1).sort((a,b)=>b.vote-a.vote).map(r=>`${r.p.label} ${pct(r.vote)}`);
+  const ssw=rows.find(r=>r.key==='ssw'&&r.seats>0);
+  const parts=[];if(under.length)parts.push(`Sotto il 5%: ${under.join(', ')}`);if(ssw)parts.push(`SSW ${ssw.seats} ${ssw.seats===1?'seggio':'seggi'} (minoranza danese)`);
+  return parts.join(' · ');
+}
 async function buildModelSocialCardCanvas(format='landscape'){
   const raw=projectSeats(); if(!raw) throw new Error('Proiezione non disponibile');
   const pr=mcDisplayProjection(raw), rows=socialCardPartyRows(raw,pr), avg=raw.avg||projectionAverage();
-  const hemi=await socialCardHemicycleImage();
+  await socialCardFonts();
   const instagram=format==='instagram';
   const W=instagram?1080:1200, H=instagram?1350:630;
   const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
-  ctx.fillStyle='#f4f5f7';ctx.fillRect(0,0,W,H);
-  const outer=instagram?24:18;
-  ctx.save();ctx.shadowColor='rgba(17,24,39,.12)';ctx.shadowBlur=22;ctx.shadowOffsetY=7;socialCardRoundRect(ctx,outer,outer,W-outer*2,H-outer*2,instagram?28:24,'#fff');ctx.restore();
-  socialCardRoundRect(ctx,outer,outer,W-outer*2,H-outer*2,instagram?28:24,'#fff','#e1e5ea',1.2);
-  if(instagram) await drawInstagramModelCard(ctx,W,H,raw,pr,rows,avg,hemi); else await drawLandscapeModelCard(ctx,W,H,raw,pr,rows,avg,hemi);
+  ctx.fillStyle=SC_BG;ctx.fillRect(0,0,W,H);
+  const glow=ctx.createRadialGradient(W*.5,H*1.05,10,W*.5,H*1.05,H*.9);glow.addColorStop(0,'rgba(221,0,0,.10)');glow.addColorStop(1,'rgba(221,0,0,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+  if(instagram) await drawInstagramModelCard(ctx,W,H,raw,pr,rows,avg); else await drawLandscapeModelCard(ctx,W,H,raw,pr,rows,avg);
   return c;
 }
-async function drawLandscapeModelCard(ctx,W,H,raw,pr,rows,avg,hemi){
-  const left=48, top=44;
-  socialCardFlag(ctx,left,top,30,20);socialCardText(ctx,'Bundestagswahl · Germania',90,62,'600 20px system-ui, -apple-system, Segoe UI, sans-serif','#4b5563');
-  socialCardText(ctx,'Proiezione del Bundestag',left,122,'800 47px system-ui, -apple-system, Segoe UI, sans-serif','#07142e');
-  socialCardText(ctx,'Sondaggi e seggi · Nowcast',left,158,'500 23px system-ui, -apple-system, Segoe UI, sans-serif','#5f6978');
-  socialCardRoundRect(ctx,left,181,300,42,13,'#f0f3f7','#e4e8ee',1);socialCardParliamentIcon(ctx,left+16,190,23);socialCardText(ctx,'630 seggi · Maggioranza 316',left+52,209,'700 18px system-ui, -apple-system, Segoe UI, sans-serif','#172033');
-
-  const rightX=858,rightW=292,mainY=164,rowH=52,gap=8;
-  const main=rows.filter(r=>r.seats>0).slice(0,5);
-  main.forEach((r,i)=>{const y=mainY+i*(rowH+gap);socialCardRoundRect(ctx,rightX,y,rightW,rowH,13,'#fff','#e2e6eb',1.2);ctx.fillStyle=r.p.color;ctx.fillRect(rightX,y,7,rowH);socialCardText(ctx,r.p.label,rightX+26,y+34,'700 22px system-ui, -apple-system, Segoe UI, sans-serif','#121826');socialCardText(ctx,r.seats,rightX+rightW-20,y+35,'800 25px system-ui, -apple-system, Segoe UI, sans-serif',r.p.color,'right');});
-  const mainKeys=new Set(main.map(r=>r.key)), minor=rows.filter(r=>!mainKeys.has(r.key)).slice(0,4);
-  const my=mainY+5*(rowH+gap)+5;socialCardRoundRect(ctx,rightX,my,rightW,48,13,'#fafbfc','#e2e6eb',1);
-  let mx=rightX+17;minor.forEach((r,i)=>{ctx.fillStyle=r.p.color;ctx.beginPath();ctx.arc(mx,my+24,7,0,Math.PI*2);ctx.fill();mx+=13;const label=`${r.p.label} ${r.seats}`;socialCardText(ctx,label,mx,my+30,'650 15px system-ui, -apple-system, Segoe UI, sans-serif','#283140');mx+=ctx.measureText(label).width+(i<minor.length-1?16:0);if(i<minor.length-1){socialCardText(ctx,'·',mx-8,my+30,'700 15px system-ui','#8b93a1');}});
-
-  const hb={x:48,y:228,w:770,h:315};const scale=Math.min(hb.w/hemi.w,hb.h/hemi.h),dw=hemi.w*scale,dh=hemi.h*scale;ctx.drawImage(hemi.img,hb.x+(hb.w-dw)/2,hb.y+(hb.h-dh)/2,dw,dh);
-  // extra clean majority marker, independent from the DOM SVG labels
-  ctx.save();ctx.setLineDash([6,6]);ctx.strokeStyle='#8b95a3';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(433,337);ctx.lineTo(433,432);ctx.stroke();ctx.restore();
-  socialCardText(ctx,'Maggioranza',433,454,'600 17px system-ui, -apple-system, Segoe UI, sans-serif','#596579','center');socialCardText(ctx,'316',433,495,'800 42px system-ui, -apple-system, Segoe UI, sans-serif','#07142e','center');
-
-  const poll=rows.filter(r=>r.key!=='ssw'&&Number.isFinite(r.vote)).sort((a,b)=>b.vote-a.vote).slice(0,3);
-  const py=552;socialCardRoundRect(ctx,48,py,1102,54,14,'#f7f9fc','#dbe3ee',1.2);let px=72;poll.forEach((r,i)=>{ctx.fillStyle=r.p.color;ctx.beginPath();ctx.arc(px,py+27,8,0,Math.PI*2);ctx.fill();px+=17;socialCardText(ctx,r.p.label,px,py+33,'700 18px system-ui, -apple-system, Segoe UI, sans-serif','#182131');px+=ctx.measureText(r.p.label).width+8;socialCardText(ctx,pct(r.vote),px,py+33,'800 23px system-ui, -apple-system, Segoe UI, sans-serif',r.p.color);px+=ctx.measureText(pct(r.vote)).width+40;if(i<poll.length-1){ctx.strokeStyle='#d1d8e2';ctx.beginPath();ctx.moveTo(px-18,py+13);ctx.lineTo(px-18,py+41);ctx.stroke();}});
+async function drawLandscapeModelCard(ctx,W,H,raw,pr,rows,avg){
+  socialCardStripes(ctx,W,24);
+  const left=64;
+  socialCardText(ctx,`Bundestag · sondaggi al ${socialCardDateLabel(avg.date)}`,left,90,`600 22px ${SC_SANS}`,SC_T2);
+  socialCardText(ctx,'Germania',left,160,`600 64px ${SC_SERIF}`,SC_T1);
+  socialCardText(ctx,'Se si votasse oggi',left,206,`600 33px ${SC_SERIF}`,SC_T1);
+  const main=rows.filter(r=>r.seats>0&&r.key!=='ssw').slice(0,6);
+  socialCardSeatTable(ctx,main,left,268,446,42,22);
+  const minor=socialCardMinorLine(rows,main);
+  if(minor)socialCardText(ctx,minor,left,268+main.length*42+20,`500 16px ${SC_SANS}`,SC_T3);
+  socialCardText(ctx,'Media ponderata dei sondaggi · angrisanidj.github.io/modello-germania',left,592,`500 17px ${SC_SANS}`,SC_T3);
+  const cx=880,cy=430,s=1.17;
+  socialCardHemicycle(ctx,pr,cx,cy,s);
+  socialCardText(ctx,String(MAJORITY),cx,cy-26,`600 46px ${SC_SERIF}`,SC_T1,'center');
+  socialCardText(ctx,'la maggioranza',cx,cy-2,`600 15px ${SC_SANS}`,SC_T2,'center');
+  socialCardText(ctx,`${pr.mc?'Scenario rappresentativo':'Proiezione alla media'} · ${TOTAL_SEATS} seggi`,cx,cy+40,`500 15px ${SC_SANS}`,SC_T3,'center');
 }
-async function drawInstagramModelCard(ctx,W,H,raw,pr,rows,avg,hemi){
-  const left=54, top=50;
-  socialCardFlag(ctx,left,top,34,23);socialCardText(ctx,'Bundestagswahl · Germania',100,70,'650 22px system-ui, -apple-system, Segoe UI, sans-serif','#4b5563');
-  socialCardText(ctx,'Proiezione del Bundestag',W/2,146,'800 47px system-ui, -apple-system, Segoe UI, sans-serif','#07142e','center');
-  socialCardText(ctx,'Sondaggi e seggi · Nowcast',W/2,190,'500 24px system-ui, -apple-system, Segoe UI, sans-serif','#5f6978','center');
-  socialCardRoundRect(ctx,300,214,480,50,15,'#f0f3f7','#e4e8ee',1);socialCardParliamentIcon(ctx,324,225,24);socialCardText(ctx,'630 seggi · Maggioranza 316',362,246,'700 19px system-ui, -apple-system, Segoe UI, sans-serif','#172033');
-  const hb={x:58,y:285,w:964,h:475},scale=Math.min(hb.w/hemi.w,hb.h/hemi.h),dw=hemi.w*scale,dh=hemi.h*scale;ctx.drawImage(hemi.img,hb.x+(hb.w-dw)/2,hb.y+(hb.h-dh)/2,dw,dh);
-  ctx.save();ctx.setLineDash([7,7]);ctx.strokeStyle='#8b95a3';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(W/2,455);ctx.lineTo(W/2,640);ctx.stroke();ctx.restore();
-  socialCardText(ctx,'Maggioranza',W/2,665,'600 22px system-ui, -apple-system, Segoe UI, sans-serif','#596579','center');socialCardText(ctx,'316',W/2,724,'800 58px system-ui, -apple-system, Segoe UI, sans-serif','#07142e','center');
-  const main=rows.filter(r=>r.seats>0).slice(0,5), gap=12, x0=55, cardW=(W-110-gap*4)/5, y=770, h=178;
-  main.forEach((r,i)=>{const x=x0+i*(cardW+gap);socialCardRoundRect(ctx,x,y,cardW,h,16,'#fff','#dde2e8',1.2);ctx.fillStyle=r.p.color;ctx.beginPath();ctx.arc(x+cardW/2,y+34,19,0,Math.PI*2);ctx.fill();socialCardText(ctx,r.p.label,x+cardW/2,y+78,'700 18px system-ui, -apple-system, Segoe UI, sans-serif',r.p.color,'center');socialCardText(ctx,r.seats,x+cardW/2,y+136,'800 43px system-ui, -apple-system, Segoe UI, sans-serif','#111827','center');});
-  const mainKeys=new Set(main.map(r=>r.key)), minor=rows.filter(r=>!mainKeys.has(r.key)).slice(0,4), chipY=970, chipW=220, chipGap=16, total=minor.length*chipW+(minor.length-1)*chipGap, start=(W-total)/2;
-  minor.forEach((r,i)=>{const x=start+i*(chipW+chipGap);socialCardRoundRect(ctx,x,chipY,chipW,65,15,'#fafbfc','#e1e5ea',1);ctx.fillStyle=r.p.color;ctx.beginPath();ctx.arc(x+28,chipY+32,10,0,Math.PI*2);ctx.fill();socialCardText(ctx,`${r.p.label} ${r.seats}`,x+48,chipY+40,'700 18px system-ui, -apple-system, Segoe UI, sans-serif','#242c39');});
-  const poll=rows.filter(r=>r.key!=='ssw'&&Number.isFinite(r.vote)).sort((a,b)=>b.vote-a.vote).slice(0,5), py=1065;socialCardRoundRect(ctx,55,py,W-110,225,18,'#f7f9fc','#dbe3ee',1.2);socialCardText(ctx,'Media sondaggi',W/2,1107,'800 25px system-ui, -apple-system, Segoe UI, sans-serif','#111b31','center');
-  const colW=(W-150)/5;poll.forEach((r,i)=>{const x=75+i*colW+colW/2;socialCardText(ctx,r.p.label,x,1170,'700 18px system-ui, -apple-system, Segoe UI, sans-serif',r.p.color,'center');socialCardText(ctx,pct(r.vote),x,1221,'800 31px system-ui, -apple-system, Segoe UI, sans-serif',r.p.color,'center');if(i<poll.length-1){ctx.strokeStyle='#d6dce5';ctx.beginPath();ctx.moveTo(75+(i+1)*colW,1140);ctx.lineTo(75+(i+1)*colW,1240);ctx.stroke();}});
+async function drawInstagramModelCard(ctx,W,H,raw,pr,rows,avg){
+  socialCardStripes(ctx,W,30);
+  const left=72,right=W-72;
+  socialCardText(ctx,`Bundestag · sondaggi al ${socialCardDateLabel(avg.date)}`,left,112,`600 26px ${SC_SANS}`,SC_T2);
+  socialCardText(ctx,'Germania',left,200,`600 82px ${SC_SERIF}`,SC_T1);
+  socialCardText(ctx,'Se si votasse oggi',left,258,`600 42px ${SC_SERIF}`,SC_T1);
+  const cx=W/2,cy=760,s=1.86;
+  socialCardHemicycle(ctx,pr,cx,cy,s);
+  socialCardText(ctx,String(MAJORITY),cx,cy-46,`600 70px ${SC_SERIF}`,SC_T1,'center');
+  socialCardText(ctx,'la maggioranza',cx,cy-8,`600 22px ${SC_SANS}`,SC_T2,'center');
+  socialCardText(ctx,`${pr.mc?'Scenario rappresentativo':'Proiezione alla media'} · ${TOTAL_SEATS} seggi`,cx,cy+48,`500 21px ${SC_SANS}`,SC_T3,'center');
+  const main=rows.filter(r=>r.seats>0&&r.key!=='ssw').slice(0,6);
+  socialCardSeatTable(ctx,main,left,880,right-left,52,27);
+  const minor=socialCardMinorLine(rows,main);
+  if(minor)socialCardText(ctx,minor,left,880+main.length*52+26,`500 20px ${SC_SANS}`,SC_T3);
+  socialCardText(ctx,'Media ponderata dei sondaggi · angrisanidj.github.io/modello-germania',left,1300,`500 21px ${SC_SANS}`,SC_T3);
 }
 function socialCardBlob(format='landscape'){
   return buildModelSocialCardCanvas(format).then(c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('PNG non generato')),'image/png')));
