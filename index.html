@@ -1368,6 +1368,10 @@ button.veto-level.difficult{background:#2a2624!important;color:#b8b0a4!important
 .forecast-point[data-forecast-months]{cursor:pointer;transition:border-color .15s,background .15s}
 @media(hover:hover){.forecast-point[data-forecast-months]:hover{border-color:var(--line-2)!important;background:rgba(255,255,255,.03)!important}}
 .forecast-point[data-forecast-months]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* Da computer: la colonna accanto alla mappa contiene solo il dettaglio del collegio, il metodo va sotto a tutta larghezza; la tabella della verifica va sotto il riepilogo. Cosi' non restano riquadri vuoti. */
+@media(min-width:921px){.constituency-layout{align-items:start!important}.map-method-wide{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:28px}.map-method-wide>h3{grid-column:1/-1}.map-method-notes>.method-warning{margin-top:0}}
+.map-method-wide{margin-top:16px}
+.backtest-grid{grid-template-columns:1fr!important}
 *{font-size-adjust:.53!important}svg text,.mobile-nowcast-majority strong,.page-index-h,h1 *,h2 *,h3 *{font-size-adjust:none!important}
 </style>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Cpath d='M0 0h3v1H0z' fill='%23000'/%3E%3Cpath d='M0 1h3v1H0z' fill='%23DD0000'/%3E%3Cpath d='M0 2h3v1H0z' fill='%23FFCE00'/%3E%3C/svg%3E">
@@ -1543,13 +1547,16 @@ button.veto-level.difficult{background:#2a2624!important;color:#b8b0a4!important
         <h3>Seleziona un Wahlkreis</h3>
         <div class="district-empty">Clicca o tocca un collegio: la mappa si avvicina e qui compare il dettaglio.</div>
       </div>
-      <div class="card map-method">
+    </div>
+  </section>
+  <div class="card map-method map-method-wide">
         <h3>Come si stima il risultato del collegio</h3>
         <ol>
           <li>Il punto di partenza è il risultato ufficiale del 2025 in ciascun collegio. In Germania ogni elettore ha due voti: il primo va a un candidato del collegio (Erststimme), il secondo a una lista di partito (Zweitstimme).</li>
           <li>Per stimare come cambiano i consensi, il modello applica la variazione nazionale in proporzione ai voti del partito in ciascun collegio nel 2025. In questo passaggio conserva il rapporto osservato allora tra voti al candidato e voti alla lista.</li>
           <li>Arrivare primi nel collegio può non bastare per essere eletti. I seggi spettanti a ciascun partito vengono distribuiti fra le sue liste regionali (Landeslisten) con il metodo proporzionale Sainte-Laguë. Se in un Land il partito vince più collegi di quanti seggi gli spettino, entrano i vincitori con le percentuali più alte di voti ai candidati nei rispettivi collegi. Questa regola è detta Zweitstimmendeckung.</li><li>Per stimare dove un partito raccoglierà i voti di lista, il modello parte dal peso di ciascun Land nel 2025 e lo aggiorna con le stesse variazioni regionali usate per i voti ai candidati. L’ampiezza delle variazioni si basa sugli scarti osservati tra il 2021 e il 2025, confrontando i risultati entro i confini dei collegi del 2025.</li>
         </ol>
+        <div class="map-method-notes">
         <div class="method-warning"><strong>Limiti della mappa.</strong> Le stime derivano da un modello e possono cogliere solo in parte le differenze locali. Mancano dati sui futuri candidati, sul vantaggio di chi cerca la rielezione, sul voto strategico e sugli eventi locali. Per stimare quanto i risultati possano variare tra Stati federati e tra collegi è disponibile un solo confronto completo, quello tra il 2021 e il 2025. La mappa offre quindi una lettura sperimentale di come il voto nazionale potrebbe distribuirsi nei 299 collegi.</div>
         <div id="mapQa" class="map-qa">Verifica territoriale 2025 in attesa del caricamento.</div>
         <div id="mapLegend" class="map-legend"></div>
@@ -1561,9 +1568,9 @@ button.veto-level.difficult{background:#2a2624!important;color:#b8b0a4!important
           <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> ·
           <a href="https://link.springer.com/article/10.1007/s11615-019-00216-3" target="_blank" rel="noopener">Metodo accademico</a>
         </div>
+        </div>
       </div>
-    </div>
-  </section>
+
 
   <div class="section-title"><div><div class="section-kicker">Scenari di governo</div><h2>Simulatore di maggioranze</h2><p>Seleziona i partiti per vedere se insieme raggiungono i 316 seggi necessari per governare con una maggioranza assoluta. Per ogni combinazione puoi anche verificare se i partiti hanno escluso un’alleanza o se ci sono ostacoli politici documentati.</p></div><span class="badge">Posizioni verificate al 6 dicembre 2026</span></div>
   <section class="card majority-builder">
@@ -2472,8 +2479,8 @@ function nationalBacktest(){
 function backtestCycleIndication(row){
   const top=row.obs.slice().sort((a,b)=>Math.abs(b.error)-Math.abs(a.error)).slice(0,2);
   if(!top.length)return 'Dati insufficienti.';
-  const fmt=o=>`${backtestPartyLabel(o.k)} ${o.error>=0?'+':''}${o.error.toFixed(1).replace('.',',')} p.p.`;
-  return `Scostamenti maggiori (stima meno risultato): ${top.map(fmt).join(', ')}.`;
+  const fmt=o=>`${backtestPartyLabel(o.k)} ${o.error>=0?'+':'−'}${Math.abs(o.error).toFixed(1).replace('.',',')} punti`;
+  return `Scarti più grandi (stima meno risultato): ${top.map(fmt).join(', ')}.`;
 }
 
 function renderNationalBacktest(){
