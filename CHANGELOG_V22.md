@@ -17,6 +17,10 @@
 - Mappa dei collegi: bordi sottili, collegio selezionato in evidenza, zoom al clic con il pulsante «Torna alla mappa intera» (anche Reset ed Esc).
 - PNG esportati sempre puliti: mappa senza zoom né collegio evidenziato, emiciclo senza filtri attivi, nessuna transizione a metà; firma in calce.
 - Curva del forecast: i riquadri degli orizzonti si cliccano (anche da tastiera) e calcolano il forecast a quella distanza dal voto.
+- Testi della pagina riscritti secondo la revisione di Daniele: titoli delle sezioni, spiegazioni del metodo, schede sulle coalizioni, verifiche sulle elezioni passate, previsione, richiesta all’IA, card social ed etichette per i lettori di schermo. «Nowcast» diventa «stima di oggi» e «forecast» diventa «previsione sperimentale».
+- La richiesta all’IA si aggiorna quando finiscono le simulazioni: prima riportava i seggi della proiezione alla media chiamandoli «scenario centrale».
+- Caratteri nuovi: Newsreader per i titoli, Source Sans 3 per testo e numeri (cifre a larghezza fissa), con la stessa altezza visiva del testo precedente. Anche card e PNG usano i nuovi caratteri.
+- PNG «Bundestag · emiciclo e proiezione dei seggi»: le righe sotto ogni partito non escono più dai riquadri.
 - Nessuna modifica a motore statistico, parametri, Monte Carlo o modello territoriale: backtest nazionale, validazione territoriale, seggi e probabilità di coalizione identici prima e dopo.
 
 ## v22.4.5 — 28 agosto 2026
