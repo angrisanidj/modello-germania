@@ -22,6 +22,7 @@
 - Caratteri nuovi: Newsreader per i titoli, Source Sans 3 per testo e numeri (cifre a larghezza fissa), con la stessa altezza visiva del testo precedente. Anche card e PNG usano i nuovi caratteri.
 - PNG «Bundestag · emiciclo e proiezione dei seggi»: le righe sotto ogni partito non escono più dai riquadri.
 - Lettura del foglio sorgente: il foglio di Wahlen in Deutschland ha una tabella per legislatura e l’ordine delle colonne dei partiti cambia da una tabella all’altra, ma Google restituisce solo la prima intestazione. I sondaggi prima del 23 febbraio 2025 finivano quindi nelle colonne sbagliate (per esempio i valori della SPD sotto CDU/CSU). Ora le righe «Bundestagswahl» con il risultato ufficiale servono a riconoscere l’ordine di ogni tabella; la riga «Europawahl» del 2024 non è più letta come un sondaggio. Effetti: la curva della previsione a 1 mese passa da 8,44 a 2,20 punti con i dati del 6 dicembre; il grafico «Andamento nel tempo» su 2 anni e su tutto il periodo è corretto. Stima di oggi, seggi, simulazioni e verifiche sulle elezioni passate restano identici: usano solo gli ultimi 14 giorni o l’archivio storico separato.
+- Sondaggi salvati nel browser: la chiave cambia, così chi aveva già aperto la pagina non riusa i sondaggi letti con le colonne sbagliate e ricarica il foglio con la lettura corretta.
 - Nessuna modifica a motore statistico, parametri, Monte Carlo o modello territoriale: backtest nazionale, validazione territoriale, seggi e probabilità di coalizione identici prima e dopo.
 
 ## v22.4.5 — 28 agosto 2026

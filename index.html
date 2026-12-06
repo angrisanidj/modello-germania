@@ -1744,7 +1744,10 @@ const CSV_EXPORT_URLS=[
 ];
 const APP_VERSION='22.4.5';
 const SHARE_CARD_VERSION='20260827v22_4_final';
-const CACHE_KEY='de_poll_dashboard_v21_3_editorial';
+// La chiave cambia quando cambia la lettura del foglio: i sondaggi salvati nel browser con la lettura
+// precedente (colonne dei partiti sbagliate prima del 2025) non vanno riusati.
+const CACHE_KEY='de_poll_dashboard_v22_6_colonne';
+try{localStorage.removeItem('de_poll_dashboard_v21_3_editorial')}catch(e){}
 const POLL_REFRESH_BASE_MS=12*60*60*1000;
 const POLL_REFRESH_JITTER_MS=60*60*1000;
 let pollRefreshTimer=null;
