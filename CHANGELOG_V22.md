@@ -1,5 +1,16 @@
 # Changelog v22
 
+## Grafica allineata al sito Spagna — 6 dicembre 2026
+
+- Tema scuro del sito `risultati-spagna` nei colori tedeschi: fondo caldo, titoli in Lora e testo in Inter, pannelli piatti, striscia nero-rosso-oro in cima e, in sottofondo in alto a destra, la bandiera federale mossa dal vento (`bandiera-sfondo.svg`), come la bandiera spagnola del sito Spagna.
+- Indicatori in un unico pannello diviso in quattro; etichette in tondo invece che in maiuscoletto.
+- Il nero della CDU/CSU sullo schermo diventa grigio ardesia, altrimenti sparirebbe sul fondo scuro; le card social su canvas restano invariate.
+- Le immagini PNG dei grafici (emiciclo, mappa, andamento) escono su fondo scuro, coerenti con la pagina.
+- Il margine tra primo e secondo partito è espresso in punti, non in percentuale.
+- Il pannello «Eccezione dei tre collegi» mostra anche la CSU quando da sola resta sotto il 5% nazionale ed entra nel riparto grazie ai collegi vinti (il calcolo dei seggi la trattava già così).
+- Testi aggiornati al 6 dicembre 2026: nessuna elezione anticipata convocata; matrice delle compatibilità riverificata. Novità: veto BSW–AfD ora formale (congresso BSW di Dresda, 28.11.2026: niente coalizione né tolleranza, sì a maggioranze sui singoli temi; l'autotest della matrice è aggiornato di conseguenza); nuovo deliberato FDP del 30.11.2026 (niente accordi né coalizioni con AfD e Linke); conferme CDU su AfD e Linke, di SPD, Verdi e Linke sull'AfD, di Söder sui Verdi; Linke della Sassonia-Anhalt contro il BSW.
+- Nessuna modifica a motore statistico, parametri, Monte Carlo o modello territoriale: backtest nazionale, validazione territoriale, seggi e probabilità di coalizione identici prima e dopo.
+
 ## v22.4.5 — 28 agosto 2026
 
 - Hardening infrastrutturale: fingerprint e seed serializzano le date di sondaggio come date civili, eliminando lo slittamento di un giorno dovuto a `toISOString()` nei fusi positivi.
