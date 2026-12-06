@@ -1917,6 +1917,21 @@ function colIndex(cols,aliases){
   }
   return -1;
 }
+// Il foglio sorgente e' fatto di piu' tabelle, una per legislatura, e in ognuna l'ordine delle colonne
+// dei partiti cambia (prima del 2025 SPD, Union, Grüne...; prima del 2021 Union, SPD, AfD...).
+// Google restituisce solo la prima intestazione: senza correzione i sondaggi piu' vecchi finivano nelle
+// colonne sbagliate. Ogni tabella si apre e si chiude con la riga «Bundestagswahl», che riporta il
+// risultato ufficiale: confrontandolo con i risultati noti si ricava quale colonna contiene quale partito
+// e la si applica alle righe successive, che nel foglio sono quelle piu' vecchie.
+const SHEET_ELECTION_EXTRA={'2017':{fw:1.0},'2021':{fw:2.4},'2025':{fw:1.5}};
+function remapPartyColumnsFromElectionRow(c,date,partyIdx,partyCols){
+  const e=FORECAST_ELECTIONS.find(x=>dayKey(x.date)===dayKey(date));if(!e)return false;
+  const target={...e.result,...(SHEET_ELECTION_EXTRA[e.label]||{})},vals=new Map(partyCols.map(i=>[i,parsePct(c[i])])),found={};
+  for(const [k,actual] of Object.entries(target)){if(!(k in partyIdx))continue;const hits=partyCols.filter(i=>Number.isFinite(vals.get(i))&&Math.abs(vals.get(i)-actual)<=0.15);if(hits.length===1)found[k]=hits[0]}
+  const used=Object.values(found);if(used.length<5||new Set(used).size!==used.length)return false;
+  for(const k of Object.keys(partyIdx))if(!(k in found)&&used.includes(partyIdx[k]))partyIdx[k]=-1;
+  Object.assign(partyIdx,found);return true;
+}
 function normalizeResponse(resp){
   if(!resp||resp.status!=='ok'||!resp.table) throw new Error('Risposta della fonte non valida.');
   const cols=resp.table.cols||[],rows=resp.table.rows||[],polls=[];
@@ -1934,10 +1949,12 @@ function normalizeResponse(resp){
   if(dateIdx<0||instIdx<0||missing.length>2){
     throw new Error('Struttura del foglio non riconosciuta. Intestazioni lette: '+labels.filter(Boolean).join(' | '));
   }
+  const partyCols=[...new Set(Object.values(partyIdx).filter(i=>i>=0))];
   for(const r of rows){
     const c=r.c||[],date=parseDate(c[dateIdx]?.v,c[dateIdx]?.f);if(!date)continue;
     const institute=cellText(c[instIdx]);
-    if(!institute||/^(?:∅|ø|durchschnitt|mittelwert|average|media|bundestagswahl|wahlergebnis|ergebnis|wahl)$/i.test(institute.trim()))continue;
+    if(institute&&/^bundestagswahl$/i.test(institute.trim()))remapPartyColumnsFromElectionRow(c,date,partyIdx,partyCols);
+    if(!institute||/^(?:∅|ø|durchschnitt|mittelwert|average|media|bundestagswahl|europawahl|wahlergebnis|ergebnis|wahl)$/i.test(institute.trim()))continue;
     const rawSource=sourceIdx>=0?c[sourceIdx]:null;
     const sourceCandidates=[rawSource?.v,rawSource?.f].map(v=>String(v??'').trim()).filter(Boolean);
     const sourceUrl=sourceCandidates.find(v=>/^https?:\/\//i.test(v))||'';
