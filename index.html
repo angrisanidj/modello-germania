@@ -1346,6 +1346,19 @@ button.veto-level{border-radius:999px!important;font-size:11px!important;font-we
 button.veto-level.formal{background:#3a1216!important;color:#f08a96!important}
 button.veto-level.strong{background:#3a2d10!important;color:#ffcf73!important}
 button.veto-level.difficult{background:#2a2624!important;color:#b8b0a4!important}
+
+/* ===== mappa dei collegi: bordi fini, selezione chiara, zoom al clic ===== */
+.wk-path{stroke:rgba(16,14,13,.55)!important;stroke-width:.45!important;stroke-linejoin:round;transition:opacity .2s ease,filter .2s ease}
+@media(hover:hover){.wk-path:hover{stroke:rgba(251,246,238,.85)!important;stroke-width:1.1!important;filter:brightness(1.12)}}
+.wk-path:focus{stroke:rgba(251,246,238,.9)!important;stroke-width:1.4!important}
+.wk-path:focus:not(:focus-visible){stroke:rgba(16,14,13,.55)!important;stroke-width:.45!important}
+#germanyDistrictMap.has-selection .wk-path:not(.is-active){opacity:.55}
+.wk-path.is-active,.wk-path.is-filter-match.is-active{opacity:1!important;stroke:#fbf6ee!important;stroke-width:2!important;filter:drop-shadow(0 0 6px rgba(0,0,0,.6))}
+.map-zoom-exit{position:absolute;left:50%;bottom:16px;transform:translate(-50%,8px);z-index:12;opacity:0;pointer-events:none;
+  background:#fbf6ee!important;color:#14100e!important;border-color:#fbf6ee!important;border-radius:999px!important;padding:9px 16px!important;font-size:13.5px!important;white-space:nowrap;
+  box-shadow:0 6px 20px rgba(0,0,0,.45)!important;transition:opacity .2s ease,transform .2s ease}
+.germany-map-wrap.is-zoomed .map-zoom-exit{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.map-zoom-exit,.wk-path{transition:none}}
 </style>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Cpath d='M0 0h3v1H0z' fill='%23000'/%3E%3Cpath d='M0 1h3v1H0z' fill='%23DD0000'/%3E%3Cpath d='M0 2h3v1H0z' fill='%23FFCE00'/%3E%3C/svg%3E">
 </head>
@@ -1507,6 +1520,7 @@ button.veto-level.difficult{background:#2a2624!important;color:#b8b0a4!important
           <button type="button" data-mapzoom="in" aria-label="Aumenta lo zoom" title="Aumenta lo zoom">+</button>
           <button type="button" class="map-reset" data-mapzoom="reset" aria-label="Torna alla vista iniziale" title="Torna alla vista iniziale">Reset</button>
         </div>
+        <button type="button" id="mapZoomExit" class="map-zoom-exit" aria-label="Torna alla mappa intera">Torna alla mappa intera</button>
         <svg id="germanyDistrictMap" viewBox="0 0 640 760" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mappa dei 299 collegi elettorali tedeschi"></svg>
         <iframe id="localMapFrame" class="local-map-frame" src="mappa_uninominali_locale.html" title="Cartogramma locale dei 299 collegi"></iframe>
         <div id="mapLoading" class="map-loading"><div><strong>Preparazione della mappa</strong><span>Il caricamento parte automaticamente. Se la geometria ufficiale non è disponibile, la dashboard passa a un cartogramma locale dei 299 collegi anziché lasciare la sezione vuota.</span></div></div>
@@ -1517,7 +1531,7 @@ button.veto-level.difficult{background:#2a2624!important;color:#b8b0a4!important
       <div class="card district-detail" id="districtDetail">
         <div class="eyebrow">Dettaglio del collegio</div>
         <h3>Seleziona un Wahlkreis</h3>
-        <div class="district-empty">Passa il mouse sulla mappa. Su smartphone, tocca un collegio per fissarne il dettaglio.</div>
+        <div class="district-empty">Clicca o tocca un collegio: la mappa si avvicina e qui compare il dettaglio.</div>
       </div>
       <div class="card map-method">
         <h3>Come viene stimato il collegio</h3>
@@ -1802,7 +1816,7 @@ const DISTRICT_PARTIES={
   fw:{label:'FW',model:'fw',color:'#f39200'},other:{label:'Altri',model:'other',color:'#9a9a96'}
 };
 const districtState={ready:false,loading:false,loadedOnce:false,geo:null,base:null,projected:[],deterministicProjected:[],mode:'winner',selected:null,source:null,pathCache:null,qa:null,partyFilters:new Set(),territorialCalibration:null,scenarioMode:'deterministic',validation:null,nextPollCheckAt:null,residualShadowCache:null,residualFullShadow:null,residualFullShadowRunning:false,residualFullShadowProgress:0,residualFullShadowFingerprint:null,reliabilityShadow:null,reliabilityShadowRunning:false,reliabilityShadowProgress:0,reliabilityShadowFingerprint:null};
-const mapZoomState={base:{x:0,y:0,w:640,h:760},view:{x:0,y:0,w:640,h:760},maxZoom:5,panning:false,pointerId:null,startX:0,startY:0,startView:null,moved:false,suppressClickUntil:0};
+const mapZoomState={base:{x:0,y:0,w:640,h:760},view:{x:0,y:0,w:640,h:760},maxZoom:14,panning:false,pointerId:null,startX:0,startY:0,startView:null,moved:false,suppressClickUntil:0};
 
 const SEAT_ORDER=['linke','gruene','spd','ssw','union','fdp','fw','bsw','afd'];
 let state={polls:[],window:7,range:180,visible:new Set(),fetchedAt:null,modelUpdatedAt:null,lastSnapshotAt:null,directExceptions:new Set(),autoDirectExceptions:new Set(),coalition:new Set(),lastProjection:null,monteCarlo:null,mcRunning:false,mcFingerprint:null,mcToken:0,mcProgress:0,mcLoadedFromCache:false,forecast:null,forecastRunning:false,forecastProgress:0,forecastToken:0,forecastFingerprint:null,forecastHorizon:12,forecastCalibration:null,errorStructure:null,mcCachePersisted:null,forecastCachePersisted:null,validation:null,nextPollCheckAt:null,residualShadowCache:null,residualFullShadow:null,residualFullShadowRunning:false,residualFullShadowProgress:0,residualFullShadowFingerprint:null};
@@ -3207,7 +3221,7 @@ function applyMapView(){
   const svg=document.getElementById('germanyDistrictMap');if(!svg)return;const v=mapZoomState.view;
   svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);
   const zoom=mapZoomState.base.w/v.w,level=document.getElementById('mapZoomLevel');if(level)level.textContent=`${Math.round(zoom*100)}%`;
-  const wrap=document.querySelector('.germany-map-wrap');if(wrap)wrap.classList.toggle('is-map-pannable',zoom>1.001);
+  const wrap=document.querySelector('.germany-map-wrap');if(wrap){wrap.classList.toggle('is-map-pannable',zoom>1.001);wrap.classList.toggle('is-zoomed',zoom>1.001)}
 }
 function resetMapZoom(){mapZoomState.view={...mapZoomState.base};mapZoomState.panning=false;mapZoomState.pointerId=null;applyMapView()}
 function zoomMapAt(factor,cx=null,cy=null){
@@ -3219,14 +3233,14 @@ function zoomMapAt(factor,cx=null,cy=null){
 function mapPointFromClient(clientX,clientY){const svg=document.getElementById('germanyDistrictMap');if(!svg)return null;const r=svg.getBoundingClientRect(),v=mapZoomState.view;if(!r.width||!r.height)return null;return{x:v.x+(clientX-r.left)/r.width*v.w,y:v.y+(clientY-r.top)/r.height*v.h}}
 function initMapZoom(){
   const svg=document.getElementById('germanyDistrictMap'),wrap=document.querySelector('.germany-map-wrap');if(!svg||!wrap)return;resetMapZoom();
-  document.querySelectorAll('#mapZoomControls [data-mapzoom]').forEach(btn=>btn.addEventListener('click',()=>{const a=btn.dataset.mapzoom;if(a==='in')zoomMapAt(.78);else if(a==='out')zoomMapAt(1/.78);else resetMapZoom()}));
+  document.querySelectorAll('#mapZoomControls [data-mapzoom]').forEach(btn=>btn.addEventListener('click',()=>{const a=btn.dataset.mapzoom;if(a==='in')zoomMapAt(.78);else if(a==='out')zoomMapAt(1/.78);else exitDistrictZoom()}));
   svg.addEventListener('wheel',ev=>{if(!window.matchMedia('(pointer:fine)').matches)return;ev.preventDefault();const pt=mapPointFromClient(ev.clientX,ev.clientY);if(pt)zoomMapAt(ev.deltaY>0?1.12:.89,pt.x,pt.y)},{passive:false});
   svg.addEventListener('pointerdown',ev=>{const zoom=mapZoomState.base.w/mapZoomState.view.w;if(zoom<=1.001||ev.button!==0)return;mapZoomState.panning=true;mapZoomState.pointerId=ev.pointerId;mapZoomState.startX=ev.clientX;mapZoomState.startY=ev.clientY;mapZoomState.startView={...mapZoomState.view};mapZoomState.moved=false;wrap.classList.add('is-map-panning');svg.setPointerCapture?.(ev.pointerId);hideDistrictTooltip()});
   svg.addEventListener('pointermove',ev=>{if(!mapZoomState.panning||ev.pointerId!==mapZoomState.pointerId)return;const r=svg.getBoundingClientRect(),dx=ev.clientX-mapZoomState.startX,dy=ev.clientY-mapZoomState.startY;if(Math.abs(dx)+Math.abs(dy)>4)mapZoomState.moved=true;const sv=mapZoomState.startView;mapZoomState.view=clampMapView({x:sv.x-dx/r.width*sv.w,y:sv.y-dy/r.height*sv.h,w:sv.w,h:sv.h});applyMapView()});
   const finish=ev=>{if(!mapZoomState.panning)return;if(mapZoomState.moved)mapZoomState.suppressClickUntil=performance.now()+250;mapZoomState.panning=false;mapZoomState.pointerId=null;wrap.classList.remove('is-map-panning');try{if(ev?.pointerId!=null)svg.releasePointerCapture?.(ev.pointerId)}catch(e){}};
-  svg.addEventListener('pointerup',finish);svg.addEventListener('pointercancel',finish);svg.addEventListener('lostpointercapture',finish);
+  document.getElementById('mapZoomExit')?.addEventListener('click',exitDistrictZoom);document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.querySelector('.germany-map-wrap.is-zoomed'))exitDistrictZoom()});svg.addEventListener('pointerup',finish);svg.addEventListener('pointercancel',finish);svg.addEventListener('lostpointercapture',finish);
 }
-function renderConstituencyMap(){const svg=document.getElementById('germanyDistrictMap');if(!svg||!districtState.projected.length)return;if(!districtState.pathCache){districtState.geo?prepareGeometryCache():prepareSchematicPathCache();}const pById=new Map(districtState.projected.map(d=>[d.id,d]));svg.innerHTML='';const frag=document.createDocumentFragment();for(const [id,pathD] of districtState.pathCache.entries()){const d=pById.get(id);if(!d)continue;const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',pathD);path.setAttribute('fill',mapFill(d));const filtered=districtState.partyFilters.size>0,match=!filtered||districtState.partyFilters.has(d.winner);path.setAttribute('class','wk-path'+(districtState.selected===id?' is-active':'')+(filtered?(match?' is-filter-match':' is-filtered-out'):''));path.dataset.id=id;path.dataset.party=d.winner;path.setAttribute('tabindex','0');path.setAttribute('role','button');path.setAttribute('aria-label',`${d.name}: ${districtPartyLabel(d,d.winner)} ${d.winnerShare.toFixed(1)}%, margine ${d.margin.toFixed(1)} punti`);path.addEventListener('pointerenter',ev=>showDistrictTooltip(ev,d));path.addEventListener('pointermove',ev=>moveDistrictTooltip(ev));path.addEventListener('pointerleave',()=>hideDistrictTooltip());path.addEventListener('focus',()=>renderDistrictDetail(d));path.addEventListener('click',()=>{if(performance.now()<mapZoomState.suppressClickUntil)return;selectDistrict(id)});path.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();selectDistrict(id)}});frag.appendChild(path)}svg.appendChild(frag);renderMapLegend()}
+function renderConstituencyMap(){const svg=document.getElementById('germanyDistrictMap');if(!svg||!districtState.projected.length)return;if(!districtState.pathCache){districtState.geo?prepareGeometryCache():prepareSchematicPathCache();}const pById=new Map(districtState.projected.map(d=>[d.id,d]));svg.innerHTML='';const frag=document.createDocumentFragment();for(const [id,pathD] of districtState.pathCache.entries()){const d=pById.get(id);if(!d)continue;const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',pathD);path.setAttribute('fill',mapFill(d));const filtered=districtState.partyFilters.size>0,match=!filtered||districtState.partyFilters.has(d.winner);path.setAttribute('class','wk-path'+(districtState.selected===id?' is-active':'')+(filtered?(match?' is-filter-match':' is-filtered-out'):''));path.dataset.id=id;path.dataset.party=d.winner;path.setAttribute('tabindex','0');path.setAttribute('role','button');path.setAttribute('aria-label',`${d.name}: ${districtPartyLabel(d,d.winner)} ${d.winnerShare.toFixed(1)}%, margine ${d.margin.toFixed(1)} punti`);path.addEventListener('pointerenter',ev=>showDistrictTooltip(ev,d));path.addEventListener('pointermove',ev=>moveDistrictTooltip(ev));path.addEventListener('pointerleave',()=>hideDistrictTooltip());path.addEventListener('focus',()=>renderDistrictDetail(d));path.addEventListener('click',()=>{if(performance.now()<mapZoomState.suppressClickUntil)return;selectDistrict(id)});path.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();selectDistrict(id)}});frag.appendChild(path)}svg.appendChild(frag);if(districtState.selected!=null&&document.querySelector('.germany-map-wrap.is-zoomed'))markSelectedDistrict(districtState.selected);renderMapLegend()}
 function renderMapLegend(){const el=document.getElementById('mapLegend');if(!el)return;if(districtState.mode==='coverage'){el.innerHTML='<span><i style="--c:#e5e1da"></i>Seggio coperto</span><span><i style="--c:#393634;border:1px solid #625f5b"></i>Vittoria senza seggio</span>';return}const counts={};for(const d of districtState.projected)counts[d.winner]=(counts[d.winner]||0)+1;el.innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k])=>`<span><i style="--c:${DISTRICT_PARTIES[k]?.color||'#716d69'}"></i>${DISTRICT_PARTIES[k]?.label||k}</span>`).join('')+(districtState.mode==='margin'?'<span>Più scuro = margine maggiore</span>':'')}
 function toggleMapPartyFilter(key){
   if(districtState.partyFilters.has(key))districtState.partyFilters.delete(key);else districtState.partyFilters.add(key);
@@ -3249,7 +3263,30 @@ function renderDistrictDetail(d){const el=document.getElementById('districtDetai
 function showDistrictTooltip(ev,d){if(matchMedia('(max-width:640px)').matches)return;const tip=document.getElementById('wkTooltip'),p=DISTRICT_PARTIES[d.winner]||DISTRICT_PARTIES.other,r=DISTRICT_PARTIES[d.runner]||DISTRICT_PARTIES.other;tip.innerHTML=`<div class="tt-kicker">Wahlkreis ${d.id} · ${escapeHtml(d.landName||'')}</div><div class="tt-title">${escapeHtml(d.name)}</div><div class="tt-row"><span class="tt-party"><i class="tt-dot" style="--c:${p.color}"></i>${escapeHtml(districtPartyLabel(d,d.winner))}</span><strong>${pct(d.winnerShare)}</strong></div><div class="tt-row"><span class="tt-party"><i class="tt-dot" style="--c:${r.color}"></i>${escapeHtml(districtPartyLabel(d,d.runner))}</span><strong>${pct(d.runnerShare)}</strong></div><div class="tt-rule"></div><div class="tt-row"><span>Margine</span><strong>+${pct(d.margin)}</strong></div><div class="tt-row"><span>Copertura</span><strong>${mandateText(d)}</strong></div>${Number.isFinite(d.winProb)?`<div class="tt-row"><span>Probabilità primo posto</span><strong>${(d.winProb*100).toFixed(0)}%</strong></div>`:''}`;tip.style.display='block';moveDistrictTooltip(ev)}
 function moveDistrictTooltip(ev){const tip=document.getElementById('wkTooltip');if(!tip||tip.style.display==='none')return;tip.style.left=Math.max(8,Math.min(innerWidth-300,ev.clientX+14))+'px';tip.style.top=Math.max(8,Math.min(innerHeight-190,ev.clientY+14))+'px'}
 function hideDistrictTooltip(){const tip=document.getElementById('wkTooltip');if(tip)tip.style.display='none'}
-function selectDistrict(id){const d=districtState.projected.find(x=>x.id===Number(id));if(d)renderDistrictDetail(d)}
+function selectDistrict(id){const d=districtState.projected.find(x=>x.id===Number(id));if(!d)return;renderDistrictDetail(d);markSelectedDistrict(d.id);zoomToDistrict(d.id)}
+function markSelectedDistrict(id){
+  const svg=document.getElementById('germanyDistrictMap');if(!svg)return;
+  svg.querySelectorAll('.wk-path.is-active').forEach(p=>p.classList.remove('is-active'));
+  const path=id!=null?svg.querySelector(`.wk-path[data-id="${id}"]`):null;
+  svg.classList.toggle('has-selection',!!path);
+  if(path){path.classList.add('is-active');svg.appendChild(path)} // in cima agli altri, perché il bordo si veda per intero
+}
+function animateMapView(target,ms=520){
+  const from={...mapZoomState.view},to=clampMapView(target);
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){mapZoomState.view=to;applyMapView();return}
+  const t0=performance.now(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  cancelAnimationFrame(mapZoomState.anim);
+  const step=now=>{const k=ease(Math.min(1,(now-t0)/ms));mapZoomState.view={x:from.x+(to.x-from.x)*k,y:from.y+(to.y-from.y)*k,w:from.w+(to.w-from.w)*k,h:from.h+(to.h-from.h)*k};applyMapView();if(k<1)mapZoomState.anim=requestAnimationFrame(step)};
+  mapZoomState.anim=requestAnimationFrame(step);
+}
+function zoomToDistrict(id){
+  const svg=document.getElementById('germanyDistrictMap');const path=svg?.querySelector(`.wk-path[data-id="${id}"]`);if(!path)return;
+  let bb;try{bb=path.getBBox()}catch(e){return}
+  const b=mapZoomState.base,aspect=b.w/b.h;
+  let w=Math.max(bb.width*2.8,bb.height*2.8*aspect,b.w/mapZoomState.maxZoom),h=w/aspect;
+  animateMapView({x:bb.x+bb.width/2-w/2,y:bb.y+bb.height/2-h/2,w,h});
+}
+function exitDistrictZoom(){markSelectedDistrict(null);animateMapView({...mapZoomState.base})}
 function initConstituencyUI(){document.querySelectorAll('#mapModeControls button').forEach(b=>b.addEventListener('click',()=>{districtState.mode=b.dataset.mapmode;document.querySelectorAll('#mapModeControls button').forEach(x=>x.classList.toggle('active',x===b));if(districtState.ready)renderConstituencyMap()}));initMapZoom();loadConstituencyModel()}
 
 function renderKPIs(){const cur=projectionAverage();if(!cur)return;const ranked=PARTIES.map(p=>({...p,val:cur[p.key]})).filter(x=>Number.isFinite(x.val)).sort((a,b)=>b.val-a.val),a=ranked[0],b=ranked[1];document.getElementById('kpiLeader').textContent=a?`${a.label} ${pct(a.val)}`:'—';document.getElementById('kpiLeaderMeta').textContent=`media degli ultimi 14 giorni, ${cur.count} istituti`;document.getElementById('kpiLead').textContent=a&&b?`${(a.val-b.val).toFixed(1).replace('.',',')} punti`:'—';document.getElementById('kpiLeadMeta').textContent=a&&b?`${a.label} su ${b.label}`:`media degli ultimi 14 giorni`;const latest=state.polls[state.polls.length-1];document.getElementById('kpiLatest').textContent=fmtDate(latest.date);document.getElementById('kpiLatestMeta').textContent=`${latest.institute}${latest.client?' · '+latest.client:''}`;const start=new Date(latest.date);start.setDate(start.getDate()-29);const last30=state.polls.filter(p=>p.date>=start&&p.date<=latest.date);document.getElementById('kpiCount').textContent=last30.length;document.getElementById('kpiCountMeta').textContent=`${new Set(last30.map(p=>p.institute)).size} istituti`}

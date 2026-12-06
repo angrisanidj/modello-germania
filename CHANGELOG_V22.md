@@ -14,6 +14,7 @@
 - Barra fissa durante lo scorrimento ridisegnata: numeri accanto ai partiti, quota 316 in tondo, barra sottile con i 630 seggi nell'ordine dell'emiciclo e tacca della maggioranza.
 - Via i tic da pagina generata: niente occhielli sopra i titoli, niente bollini decorativi né barrette colorate a sinistra, frasi al posto delle catene con il punto mediano, link senza frecce.
 - Indice «In questa pagina» in cima, sul modello della pagina dei risultati delle midterm; forecast sperimentale spostato in fondo; legenda della compatibilità in colonna e filtrabile; riquadri dei seggi che accendono il partito nell'emiciclo.
+- Mappa dei collegi: bordi sottili, collegio selezionato in evidenza, zoom al clic con il pulsante «Torna alla mappa intera» (anche Reset ed Esc).
 - Nessuna modifica a motore statistico, parametri, Monte Carlo o modello territoriale: backtest nazionale, validazione territoriale, seggi e probabilità di coalizione identici prima e dopo.
 
 ## v22.4.5 — 28 agosto 2026
