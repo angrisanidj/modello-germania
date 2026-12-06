@@ -3583,7 +3583,8 @@ function socialCardVersionToken(){
   const date=avg?.date?civilDateString(avg.date).replace(/-/g,''):'nodate';
   const values=['union','afd','spd','gruene','linke','fdp','bsw','fw'].map(k=>Number(avg?.[k]||0).toFixed(2)).join('|');
   const seed=state.monteCarlo?.ready?String(state.monteCarlo.seed||'0'):'pre';
-  return `${date}-${hashString(values).toString(16)}-${seed}`;
+  // «scuro1»: versione della grafica della card, per forzare l'aggiornamento delle anteprime già in cache
+  return `${date}-${hashString(values).toString(16)}-${seed}-scuro1`;
 }
 function socialCardPartyRows(raw,pr){
   const keys=['union','afd','spd','gruene','linke','fdp','bsw','fw','ssw'];
