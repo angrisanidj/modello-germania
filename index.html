@@ -1307,6 +1307,45 @@ svg [stroke="#111111"]{stroke:var(--union-screen)}
 .method-warning,.calib-verdict,.mc-note{border-left:1px solid var(--line)!important}
 /* i passaggi del metodo restano numerati perché sono una sequenza, ma senza dischi colorati */
 .method-row:nth-child(n) .method-num{background:transparent!important;border:1px solid var(--line-2)!important;color:var(--t2)!important;box-shadow:none!important;font-weight:600!important}
+
+/* ===== indice della pagina (come la pagina dei risultati delle midterm) ===== */
+.page-index{background:rgba(25,22,21,.88);border:1px solid var(--line);border-radius:6px;padding:16px 22px 12px;margin:18px 0 0}
+.page-index[hidden]{display:none}
+.page-index-h{font:600 17px/1.2 var(--serif);color:var(--t1);padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.page-index ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--rows,4),auto);grid-auto-flow:column;column-gap:36px}
+.page-index a{display:flex;align-items:baseline;gap:10px;padding:6px 0;color:var(--t1);text-decoration:none;font-size:14.5px;line-height:1.35}
+.page-index .n{font:600 12.5px/1 var(--sans);color:var(--acc);min-width:16px;font-variant-numeric:tabular-nums}
+.page-index a:hover{text-decoration:none}
+.page-index a:hover .t{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--acc)}
+@media(max-width:560px){.page-index{padding:14px 16px 10px}.page-index ol{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}.page-index a{padding:7px 0}}
+.section-title,.ai-section-break{scroll-margin-top:96px}
+
+/* ===== compatibilità politica: legenda in colonna e pulsanti che filtrano ===== */
+.coalition-level-legend>div{display:flex!important;flex-direction:column;align-items:flex-start;gap:8px!important;cursor:pointer;transition:border-color .15s,background .15s,opacity .15s;user-select:none}
+.coalition-level-legend>div span{margin-top:0!important}
+.coalition-level-legend b{display:inline-flex;align-items:center;gap:6px;letter-spacing:0!important}
+.coalition-level-legend b em{font-style:normal;font-weight:500;opacity:.75}
+@media(hover:hover){.coalition-level-legend>div:hover{border-color:var(--line-2)!important;background:rgba(255,255,255,.03)!important}}
+.coalition-level-legend.filtering>div:not(.is-on){opacity:.45}
+.coalition-level-legend>div.is-on{border-color:rgba(255,255,255,.35)!important;background:rgba(255,255,255,.04)!important}
+.coalition-level-legend>div:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.veto-level{border:0!important;cursor:pointer;font-family:var(--sans)!important;line-height:1.3;padding:3px 8px!important}
+@media(hover:hover){button.veto-level:hover{filter:brightness(1.25)}}
+.veto-item[hidden]{display:none!important}
+
+/* ===== riquadri dei seggi: un clic accende il partito nell'emiciclo ===== */
+.seat-tile[data-party]{cursor:pointer;transition:border-color .15s,opacity .15s,background .15s}
+@media(hover:hover){.seat-tile[data-party]:hover{border-color:var(--line-2)!important}}
+.seat-strip.filtering .seat-tile:not(.is-on){opacity:.5}
+.seat-tile.is-on{border-color:rgba(255,255,255,.4)!important;background:rgba(255,255,255,.04)!important}
+.seat-tile:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.parliament-svg circle{transition:opacity .2s}
+.parliament-svg.filtro circle.off{opacity:.12}
+@media(prefers-reduced-motion:reduce){.parliament-svg circle,.seat-tile,.coalition-level-legend>div{transition:none}}
+button.veto-level{border-radius:999px!important;font-size:11px!important;font-weight:600!important}
+button.veto-level.formal{background:#3a1216!important;color:#f08a96!important}
+button.veto-level.strong{background:#3a2d10!important;color:#ffcf73!important}
+button.veto-level.difficult{background:#2a2624!important;color:#b8b0a4!important}
 </style>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Cpath d='M0 0h3v1H0z' fill='%23000'/%3E%3Cpath d='M0 1h3v1H0z' fill='%23DD0000'/%3E%3Cpath d='M0 2h3v1H0z' fill='%23FFCE00'/%3E%3C/svg%3E">
 </head>
@@ -1369,6 +1408,7 @@ svg [stroke="#111111"]{stroke:var(--union-screen)}
       <p><strong>Coalizioni.</strong> Le incompatibilità indicate sono posizioni politiche dichiarate, non divieti giuridici.</p>
     </div>
   </details>
+  <nav id="pageIndex" class="page-index" aria-label="In questa pagina"></nav>
   <div id="error" class="errorbox"></div>
 
   <section class="grid kpis">
@@ -1437,21 +1477,6 @@ svg [stroke="#111111"]{stroke:var(--union-screen)}
     <div class="config-head"><div><h3>Configurazioni del Bundestag</h3><p>Le stesse 50.000 simulazioni sono raggruppate in tre configurazioni coerenti con il pannello delle coalizioni: FDP fuori, FDP dentro e altre configurazioni. «Altre» comprende i casi in cui entra BSW o FW, anche insieme al FDP.</p></div><span class="config-badge">Stesse simulazioni</span></div>
     <div id="configurationGrid" class="config-grid"><div class="empty-small" style="grid-column:1/-1;padding:14px">Calcolo in corso…</div></div>
     <div class="config-note"><strong>Partiti ammessi</strong> conta i gruppi nazionali con almeno un seggio, escluso SSW che mantiene il proprio seggio di minoranza. I seggi mostrati sono mediane condizionate alla configurazione.</div>
-  </section>
-
-
-  <div class="section-title" id="forecastSection"><div><div class="section-kicker">Orizzonte elettorale</div><h2>Forecast sperimentale</h2><p>Il forecast non modifica il nowcast. Usa la stessa media ponderata come valore centrale, ma aggiunge l’incertezza legata a quanto l’opinione pubblica potrebbe cambiare prima del voto. Poiché la data della prossima elezione non è ancora fissata, l’orizzonte è espresso in mesi mancanti al voto.</p></div></div>
-  <section class="card forecast-card">
-    <div class="forecast-head">
-      <div><h3>Quanto può cambiare il quadro prima del voto?</h3><p>Per ciascun orizzonte il modello ricostruisce, applicando la stessa regola dei 14 giorni del nowcast, la fotografia dei sondaggi disponibile prima delle elezioni dal 2005 al 2025 e misura lo scarto rispetto al risultato finale. Sono inclusi soltanto i cicli per cui l’archivio contiene dati sufficienti, ciascuno con lo stesso peso. L’incertezza non può diminuire all’aumentare dell’orizzonte: la regola evita che il rumore di un campione storico limitato produca risultati controintuitivi.</p></div>
-      <div class="forecast-controls"><label for="forecastHorizon">Distanza dal voto</label><select id="forecastHorizon"><option value="1">1 mese</option><option value="3">3 mesi</option><option value="6">6 mesi</option><option value="12" selected>12 mesi</option><option value="24">24 mesi</option><option value="36">36 mesi</option></select><button id="forecastRun" type="button" class="primary">Calcola il forecast</button></div>
-    </div>
-    <div class="forecast-calibration" id="forecastCalibration"><div class="empty-small">La curva storica viene costruita dopo il caricamento dell’archivio dei sondaggi.</div></div>
-    <div class="forecast-results">
-      <div class="forecast-main"><div style="display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:12px"><div><strong style="font-size:15px">Distribuzione dei seggi</strong><div style="font-size:12.5px;color:var(--t3);margin-top:3px">50.000 simulazioni, eseguite soltanto su richiesta e riutilizzate per la stessa istantanea dei dati e lo stesso orizzonte.</div></div><span id="forecastStatus" class="forecast-status">Non calcolato</span></div><div id="forecastPartyGrid" class="mc-party-grid"><div class="empty-small">Seleziona l’orizzonte e avvia il forecast. Il nowcast sopra non viene modificato.</div></div></div>
-      <aside class="forecast-side"><div><h4>Rischio soglia</h4><p>Probabilità di ingresso con l’incertezza temporale aggiuntiva.</p><div id="forecastThreshold" class="mc-list"><div class="empty-small">In attesa del forecast.</div></div></div><div><h4>Maggioranze</h4><p>Probabilità aritmetica di almeno 316 seggi; le incompatibilità politiche restano separate.</p><div id="forecastCoalitions" class="mc-list"><div class="empty-small">In attesa del forecast.</div></div></div></aside>
-    </div>
-    <div class="forecast-note"><strong>Interpretazione.</strong> È un forecast condizionale, non una previsione della data delle prossime elezioni. Il modello non tenta di anticipare quali partiti saliranno o scenderanno: il valore centrale resta la media ponderata del nowcast e cambia soltanto la dispersione. La componente nazionale incorpora la deriva storica dei consensi; la lieve modulazione della dispersione in base alla quota del partito riguarda soltanto la componente nowcast validata, mentre la deriva temporale aggiuntiva resta comune in punti percentuali. La geografia conserva il modello gerarchico Land/Wahlkreis e ne aumenta gradualmente la dispersione con l’orizzonte. Anche con un massimo di sei cicli la calibrazione resta prudenziale: AfD dispone di meno storia e BSW non ha ancora abbastanza elezioni per stimare una dipendenza propria. Gli scostamenti nazionali restano gaussiani e additivi in punti percentuali; vengono poi limitati a valori positivi e rinormalizzati: per partiti molto piccoli e orizzonti lunghi questa trasformazione può introdurre asimmetria, motivo per cui il forecast va letto come sperimentale.</div>
   </section>
 
 
@@ -1541,7 +1566,7 @@ svg [stroke="#111111"]{stroke:var(--union-screen)}
 
       <aside class="veto-panel">
         <div class="veto-head"><span class="veto-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 14.6 7.8 16.2a3.2 3.2 0 0 1-4.5-4.5l3.3-3.3a3.2 3.2 0 0 1 4.5 0"/><path d="m14.6 9.4 1.6-1.6a3.2 3.2 0 0 1 4.5 4.5l-3.3 3.3a3.2 3.2 0 0 1-4.5 0"/><path d="M8 12h8"/><path d="M5 5 19 19"/></svg></span><div><h3>Compatibilità politica</h3><p>La valutazione non modifica mai i seggi. Distingue decisioni formali di partito, veti politici correnti e difficoltà documentate. Ogni voce riporta la fonte e la data dell’ultima verifica.</p></div></div>
-        <div class="coalition-level-legend"><div class="formal"><b>Veto formale</b><span>Delibera o decisione ufficiale di partito che esclude una coalizione o una forma di collaborazione.</span></div><div class="strong"><b>Veto politico forte</b><span>Posizione pubblica attuale della leadership o di una componente necessaria alla coalizione, ma senza un divieto formale dell’intera formazione o alleanza.</span></div><div class="difficult"><b>Difficile</b><span>Nessun veto formale codificato, ma esistono precedenti o divergenze documentate che rendono l’alleanza politicamente problematica.</span></div></div><div id="vetoList" class="veto-list"></div><div class="veto-note"><strong>Come leggere la scala:</strong> “difficile” non significa “impossibile” e “nessuna incompatibilità codificata” non significa “probabile”. Le posizioni politiche possono cambiare; l’ultima verifica complessiva di questa matrice risale al 6 dicembre 2026.</div>
+        <div class="coalition-level-legend"><div class="formal" data-veto-filter="formal" role="button" tabindex="0" aria-pressed="false"><b>Veto formale<em data-veto-count="formal"></em></b><span>Delibera o decisione ufficiale di partito che esclude una coalizione o una forma di collaborazione.</span></div><div class="strong" data-veto-filter="strong" role="button" tabindex="0" aria-pressed="false"><b>Veto politico forte<em data-veto-count="strong"></em></b><span>Posizione pubblica attuale della leadership o di una componente necessaria alla coalizione, ma senza un divieto formale dell’intera formazione o alleanza.</span></div><div class="difficult" data-veto-filter="difficult" role="button" tabindex="0" aria-pressed="false"><b>Difficile<em data-veto-count="difficult"></em></b><span>Nessun veto formale codificato, ma esistono precedenti o divergenze documentate che rendono l’alleanza politicamente problematica.</span></div></div><div id="vetoList" class="veto-list"></div><div class="veto-note"><strong>Come leggere la scala:</strong> “difficile” non significa “impossibile” e “nessuna incompatibilità codificata” non significa “probabile”. Le posizioni politiche possono cambiare; l’ultima verifica complessiva di questa matrice risale al 6 dicembre 2026.</div>
       </aside>
     </div>
   </section>
@@ -1609,7 +1634,22 @@ svg [stroke="#111111"]{stroke:var(--union-screen)}
     <div id="mobilePolls" class="mobile-polls" aria-label="Sondaggi più recenti in formato mobile"></div>
   </section>
 
-  <nav class="share-rail" aria-label="Condividi il modello" title="Condividi il modello">
+<div class="section-title" id="forecastSection"><div><div class="section-kicker">Orizzonte elettorale</div><h2>Forecast sperimentale</h2><p>Il forecast non modifica il nowcast. Usa la stessa media ponderata come valore centrale, ma aggiunge l’incertezza legata a quanto l’opinione pubblica potrebbe cambiare prima del voto. Poiché la data della prossima elezione non è ancora fissata, l’orizzonte è espresso in mesi mancanti al voto.</p></div></div>
+  <section class="card forecast-card">
+    <div class="forecast-head">
+      <div><h3>Quanto può cambiare il quadro prima del voto?</h3><p>Per ciascun orizzonte il modello ricostruisce, applicando la stessa regola dei 14 giorni del nowcast, la fotografia dei sondaggi disponibile prima delle elezioni dal 2005 al 2025 e misura lo scarto rispetto al risultato finale. Sono inclusi soltanto i cicli per cui l’archivio contiene dati sufficienti, ciascuno con lo stesso peso. L’incertezza non può diminuire all’aumentare dell’orizzonte: la regola evita che il rumore di un campione storico limitato produca risultati controintuitivi.</p></div>
+      <div class="forecast-controls"><label for="forecastHorizon">Distanza dal voto</label><select id="forecastHorizon"><option value="1">1 mese</option><option value="3">3 mesi</option><option value="6">6 mesi</option><option value="12" selected>12 mesi</option><option value="24">24 mesi</option><option value="36">36 mesi</option></select><button id="forecastRun" type="button" class="primary">Calcola il forecast</button></div>
+    </div>
+    <div class="forecast-calibration" id="forecastCalibration"><div class="empty-small">La curva storica viene costruita dopo il caricamento dell’archivio dei sondaggi.</div></div>
+    <div class="forecast-results">
+      <div class="forecast-main"><div style="display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:12px"><div><strong style="font-size:15px">Distribuzione dei seggi</strong><div style="font-size:12.5px;color:var(--t3);margin-top:3px">50.000 simulazioni, eseguite soltanto su richiesta e riutilizzate per la stessa istantanea dei dati e lo stesso orizzonte.</div></div><span id="forecastStatus" class="forecast-status">Non calcolato</span></div><div id="forecastPartyGrid" class="mc-party-grid"><div class="empty-small">Seleziona l’orizzonte e avvia il forecast. Il nowcast sopra non viene modificato.</div></div></div>
+      <aside class="forecast-side"><div><h4>Rischio soglia</h4><p>Probabilità di ingresso con l’incertezza temporale aggiuntiva.</p><div id="forecastThreshold" class="mc-list"><div class="empty-small">In attesa del forecast.</div></div></div><div><h4>Maggioranze</h4><p>Probabilità aritmetica di almeno 316 seggi; le incompatibilità politiche restano separate.</p><div id="forecastCoalitions" class="mc-list"><div class="empty-small">In attesa del forecast.</div></div></div></aside>
+    </div>
+    <div class="forecast-note"><strong>Interpretazione.</strong> È un forecast condizionale, non una previsione della data delle prossime elezioni. Il modello non tenta di anticipare quali partiti saliranno o scenderanno: il valore centrale resta la media ponderata del nowcast e cambia soltanto la dispersione. La componente nazionale incorpora la deriva storica dei consensi; la lieve modulazione della dispersione in base alla quota del partito riguarda soltanto la componente nowcast validata, mentre la deriva temporale aggiuntiva resta comune in punti percentuali. La geografia conserva il modello gerarchico Land/Wahlkreis e ne aumenta gradualmente la dispersione con l’orizzonte. Anche con un massimo di sei cicli la calibrazione resta prudenziale: AfD dispone di meno storia e BSW non ha ancora abbastanza elezioni per stimare una dipendenza propria. Gli scostamenti nazionali restano gaussiani e additivi in punti percentuali; vengono poi limitati a valori positivi e rinormalizzati: per partiti molto piccoli e orizzonti lunghi questa trasformazione può introdurre asimmetria, motivo per cui il forecast va letto come sperimentale.</div>
+  </section>
+
+
+    <nav class="share-rail" aria-label="Condividi il modello" title="Condividi il modello">
     <a class="share-btn" href="#" data-share="x" title="Condividi su X" aria-label="Condividi su X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 3H22l-6.8 7.7L23 21h-6.2l-4.9-6.4L6.3 21H3.2l7.3-8.3L1 3h6.4l4.4 5.9L18.9 3Zm-1.1 16h1.7L6.5 4.9H4.7L17.8 19Z"/></svg></a>
     <a class="share-btn" href="#" data-share="threads" title="Condividi su Threads" aria-label="Condividi su Threads"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></a>
     <a class="share-btn" href="#" data-share="facebook" title="Condividi su Facebook" aria-label="Condividi su Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.2c0-.9.3-1.5 1.6-1.5H16V5c-.4-.1-1.4-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4V11H7.5v3h2.4v7h3.6z"/></svg></a>
@@ -3275,14 +3315,14 @@ function renderParliament(){
   document.getElementById('projInstitutes').textContent=raw.avg.count;document.getElementById('projExcluded').textContent=pct(raw.excludedShare);
   const seatQueue=[];for(const key of SEAT_ORDER){for(let i=0;i<(pr.seats[key]||0);i++)seatQueue.push(key)}while(seatQueue.length<TOTAL_SEATS)seatQueue.push('other');
   const pts=hemicyclePoints();let svg='<svg class="parliament-svg" viewBox="0 0 600 290" role="img" aria-label="Proiezione dei seggi del Bundestag">';for(let i=0;i<pts.length;i++){const pt=pts[i],p=partyByKey(seatQueue[i])||{color:'#9c9994'};svg+=`<circle cx="${pt.x.toFixed(2)}" cy="${pt.y.toFixed(2)}" r="4.15" fill="${p.color}" opacity=".96"><title>${p.label}</title></circle>`}svg+=`</svg><div class="majority-clean"><span class="majority-clean-line"></span><strong>316</strong><span>maggioranza assoluta</span></div>`;el.innerHTML=svg;
-  const cardOrder=['union','afd','spd','gruene','linke','bsw','fdp','fw','ssw'];strip.innerHTML=cardOrder.map(k=>{const p=partyByKey(k),s=pr.seats[k]||0,v=k==='ssw'?null:raw.avg[k],diff=s-(p.actual||0),diffText=diff===0?'±0':(diff>0?`+${diff}`:`${diff}`),cls=diff>0?'plus':diff<0?'minus':'',st=state.monteCarlo?.stats?.[k],range=st?`${st.low}–${st.high}`:'',distribution=st?(isBimodalSeatStat(st)?`0 seggi nel ${probPct(1-st.entry)} dei casi; se entra, circa ${st.positiveMedian}`:(st.low===st.high?`${st.low} ${st.low===1?'seggio':'seggi'} nell’80% dei casi`:`Tra ${st.low} e ${st.high} nell’80% dei casi`)):'';return `<div class="seat-tile" style="--c:${p.color}"><div class="seat-name">${esc(p.label)}${v!==null?` <span class="seat-vote">${pct(v)}</span>`:''}</div><div class="seat-number">${s}</div>${distribution?`<div class="seat-range">${distribution}</div>`:''}<div class="seat-sub">Scarto sul 2025 <span class="${cls}">${diffText}</span></div></div>`}).join('');
+  const cardOrder=['union','afd','spd','gruene','linke','bsw','fdp','fw','ssw'];strip.innerHTML=cardOrder.map(k=>{const p=partyByKey(k),s=pr.seats[k]||0,v=k==='ssw'?null:raw.avg[k],diff=s-(p.actual||0),diffText=diff===0?'±0':(diff>0?`+${diff}`:`${diff}`),cls=diff>0?'plus':diff<0?'minus':'',st=state.monteCarlo?.stats?.[k],range=st?`${st.low}–${st.high}`:'',distribution=st?(isBimodalSeatStat(st)?`0 seggi nel ${probPct(1-st.entry)} dei casi; se entra, circa ${st.positiveMedian}`:(st.low===st.high?`${st.low} ${st.low===1?'seggio':'seggi'} nell’80% dei casi`:`Tra ${st.low} e ${st.high} nell’80% dei casi`)):'';return `<div class="seat-tile" style="--c:${p.color}" data-party="${k}" role="button" tabindex="0" aria-pressed="false" title="Mostra i seggi di ${esc(p.label)} nell’emiciclo"><div class="seat-name">${esc(p.label)}${v!==null?` <span class="seat-vote">${pct(v)}</span>`:''}</div><div class="seat-number">${s}</div>${distribution?`<div class="seat-range">${distribution}</div>`:''}<div class="seat-sub">Scarto sul 2025 <span class="${cls}">${diffText}</span></div></div>`}).join('');
   renderExceptions(raw);renderCoalition(pr);
 }
 function renderExceptions(pr){const el=document.getElementById('exceptions'),below=PARTIES.filter(p=>p.key!=='other'&&Number.isFinite(pr.avg[p.key])&&pr.avg[p.key]<5).map(p=>({...p,val:pr.avg[p.key]}));const csuShare=(Number(pr.avg.union)||0)*CSU_UNION_SHARE;if(Number.isFinite(pr.avg.union)&&csuShare<5)below.unshift({key:'union',label:'CSU',color:DISTRICT_PARTIES.csu.color,val:csuShare,csu:true});if(!below.length){el.innerHTML='<div class="empty-small">Nessun partito rilevato al di sotto del 5%.</div>';return}const directCounts={},exceptionMap=districtState.deterministicProjected?.length?districtState.deterministicProjected:districtState.projected;let csuDirect=0;if(districtState.ready)for(const d of exceptionMap){const mk=DISTRICT_PARTIES[d.winner]?.model;if(mk)directCounts[mk]=(directCounts[mk]||0)+1;if(d.winner==='csu')csuDirect++}el.innerHTML=below.map(p=>{const n=p.csu?(districtState.ready?csuDirect:undefined):directCounts[p.key],auto=p.csu?(districtState.ready&&csuDirect>=3):state.autoDirectExceptions.has(p.key),manual=state.directExceptions.has(p.key);let hint='';if(Number.isFinite(n))hint=auto?`<span class="auto-exception-label">${n} collegi: entra nel riparto</span>`:`<span style="color:#86837e;font-size:12px;margin-left:5px">${n} collegi sulla mappa</span>`;return`<div class="exception-row ${auto?'auto-exception':''}"><div class="exception-party"><span class="party-dot" style="--c:${p.color}"></span>${p.label} <span style="color:#86837e;font-size:12.5px">${pct(p.val)}</span>${hint}</div><label class="switch" title="${auto?'Scenario alla media dei sondaggi: almeno tre primi posti; nel Monte Carlo la clausola viene ricalcolata a ogni simulazione':'Ipotizza manualmente almeno tre primi posti nei collegi'}"><input type="checkbox" data-exception="${p.key}" ${(auto||manual)?'checked':''} ${auto?'disabled':''}><span class="slider"></span></label></div>`}).join('');el.querySelectorAll('input[data-exception]:not(:disabled)').forEach(i=>i.addEventListener('change',()=>{i.checked?state.directExceptions.add(i.dataset.exception):state.directExceptions.delete(i.dataset.exception);renderParliament();if(districtState.ready)updateConstituencyProjection()}))}
 function renderVetoList(){
   const el=document.getElementById('vetoList');if(!el)return;
   const sorted=[...COALITION_RELATIONS].sort((a,b)=>POLITICAL_LEVELS[b.level].rank-POLITICAL_LEVELS[a.level].rank||partyByKey(a.a).label.localeCompare(partyByKey(b.a).label,'it'));
-  el.innerHTML=sorted.map(v=>{const a=partyByKey(v.a),b=partyByKey(v.b),meta=POLITICAL_LEVELS[v.level],sources=(v.sources||[]).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a> (${esc(x.date)})`).join(', ');return `<div class="veto-item ${meta.className}"><div class="veto-pair"><span class="party-dot" style="--c:${a.color}"></span>${esc(a.label)} <span class="veto-arrow">×</span> <span class="party-dot" style="--c:${b.color}"></span>${esc(b.label)} <span class="veto-level ${meta.className}">${esc(meta.label)}</span></div><div class="veto-desc"><strong>${esc(v.title)}.</strong> ${esc(v.desc)}</div><div class="relation-source">Fonti: ${sources}. <span class="checked">Verificato il ${esc(v.checked)}.</span></div></div>`}).join('');
+  el.innerHTML=sorted.map(v=>{const a=partyByKey(v.a),b=partyByKey(v.b),meta=POLITICAL_LEVELS[v.level],sources=(v.sources||[]).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a> (${esc(x.date)})`).join(', ');return `<div class="veto-item ${meta.className}" data-level="${v.level}"><div class="veto-pair"><span class="party-dot" style="--c:${a.color}"></span>${esc(a.label)} <span class="veto-arrow">×</span> <span class="party-dot" style="--c:${b.color}"></span>${esc(b.label)} <button type="button" class="veto-level ${meta.className}" data-veto-filter="${v.level}">${esc(meta.label)}</button></div><div class="veto-desc"><strong>${esc(v.title)}.</strong> ${esc(v.desc)}</div><div class="relation-source">Fonti: ${sources}. <span class="checked">Verificato il ${esc(v.checked)}.</span></div></div>`}).join('');
 }
 function minimalWinningCoalitions(pr,keys){
   const out=[],n=keys.length;
@@ -3860,6 +3900,48 @@ window.addEventListener('resize',()=>{
   });
 },{passive:true});
 
+
+/* ===== indice della pagina e pastiglie interattive ===== */
+function buildPageIndex(){
+  const nav=document.getElementById('pageIndex');if(!nav)return;
+  const heads=[...document.querySelectorAll('.section-title h2,.ai-section-heading h2')];
+  const items=heads.map((h,i)=>{const box=h.closest('.section-title')||h.closest('.ai-section-break');if(!box.id)box.id='sezione-'+(i+1);return{id:box.id,label:h.textContent.trim()}});
+  if(items.length<3){nav.hidden=true;return}
+  nav.innerHTML=`<div class="page-index-h">In questa pagina</div><ol style="--rows:${Math.ceil(items.length/2)}">${items.map((x,i)=>`<li><a href="#${x.id}"><span class="n">${i+1}</span><span class="t">${esc(x.label)}</span></a></li>`).join('')}</ol>`;
+}
+let vetoFilter=null;
+function applyVetoFilter(){
+  document.querySelectorAll('#vetoList .veto-item').forEach(it=>{it.hidden=!!vetoFilter&&it.dataset.level!==vetoFilter});
+  document.querySelectorAll('.coalition-level-legend [data-veto-filter]').forEach(b=>{const on=b.dataset.vetoFilter===vetoFilter;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false')});
+  const leg=document.querySelector('.coalition-level-legend');if(leg)leg.classList.toggle('filtering',!!vetoFilter);
+  const counts={};COALITION_RELATIONS.forEach(v=>{counts[v.level]=(counts[v.level]||0)+1});
+  document.querySelectorAll('[data-veto-count]').forEach(e=>{e.textContent=` ${counts[e.dataset.vetoCount]||0}`});
+}
+function setVetoFilter(level){vetoFilter=vetoFilter===level?null:level;applyVetoFilter()}
+let seatFocus=null;
+function applySeatFocus(){
+  const svg=document.querySelector('#parliament .parliament-svg');
+  const label=seatFocus?partyByKey(seatFocus)?.label:null;
+  if(svg){svg.classList.toggle('filtro',!!label);svg.querySelectorAll('circle').forEach(c=>{const t=c.querySelector('title')?.textContent;c.classList.toggle('off',!!label&&t!==label)})}
+  document.querySelectorAll('.seat-tile[data-party]').forEach(t=>{const on=t.dataset.party===seatFocus;t.classList.toggle('is-on',on);t.setAttribute('aria-pressed',on?'true':'false')});
+  const strip=document.getElementById('seatStrip');if(strip)strip.classList.toggle('filtering',!!seatFocus);
+}
+function initInteractivePills(){
+  document.addEventListener('click',ev=>{
+    const vf=ev.target.closest('[data-veto-filter]');if(vf){ev.preventDefault();setVetoFilter(vf.dataset.vetoFilter);return}
+    const tile=ev.target.closest('.seat-tile[data-party]');if(tile){seatFocus=seatFocus===tile.dataset.party?null:tile.dataset.party;applySeatFocus();return}
+  });
+  document.addEventListener('keydown',ev=>{
+    if(ev.key!=='Enter'&&ev.key!==' ')return;
+    const el=ev.target.closest('.coalition-level-legend [data-veto-filter],.seat-tile[data-party]');if(!el)return;
+    ev.preventDefault();el.click();
+  });
+  // le liste si ridisegnano quando arrivano dati nuovi: filtri e indice si riapplicano
+  const vl=document.getElementById('vetoList');if(vl)new MutationObserver(applyVetoFilter).observe(vl,{childList:true});
+  const pa=document.getElementById('parliament');if(pa)new MutationObserver(applySeatFocus).observe(pa,{childList:true});
+  buildPageIndex();applyVetoFilter();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initInteractivePills);else initInteractivePills();
 </script>
 <!-- v22.4.1 public clean · diagnostic UI removed; internal validation retained · 28-08-2026
      No statistical parameter changed.
