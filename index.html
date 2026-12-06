@@ -791,208 +791,6 @@ body{background:var(--paper);color:var(--ink)}.shell{max-width:1160px;padding:0 
 
 
 
-/* --- v22.1 editorial sticky header --- */
-.mobile-nowcast-sticky{
-  position:fixed;
-  top:0;
-  left:0;
-  right:0;
-  z-index:700;
-  transform:translateY(-115%);
-  opacity:0;
-  pointer-events:none;
-  transition:transform .22s ease,opacity .18s ease;
-}
-.mobile-nowcast-sticky.is-visible{
-  transform:translateY(0);
-  opacity:1;
-  pointer-events:auto;
-}
-.mobile-nowcast-shell{
-  background:rgba(25,22,21,.97);
-  border-bottom:1px solid #373432;
-  box-shadow:0 4px 16px rgba(0,0,0,.065);
-  -webkit-backdrop-filter:blur(12px);
-  backdrop-filter:blur(12px);
-}
-.mobile-nowcast-flag{
-  height:5px;
-  background:linear-gradient(to bottom,
-    #111 0 33.333%,
-    #dd0000 33.333% 66.666%,
-    #ffce00 66.666% 100%);
-}
-.mobile-nowcast-inner{
-  max-width:1180px;
-  margin:0 auto;
-  min-height:48px;
-  padding:7px 18px 8px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:18px;
-}
-.mobile-nowcast-brand{
-  min-width:0;
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-.mobile-nowcast-badge{
-  width:21px;
-  height:14px;
-  flex:0 0 21px;
-  border-radius:3px;
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);
-  background:linear-gradient(to bottom,
-    #111 0 33.333%,
-    #dd0000 33.333% 66.666%,
-    #ffce00 66.666% 100%);
-}
-.mobile-nowcast-label{
-  color:#aeaaa5;
-  font-size:10.5px;
-  line-height:1;
-  letter-spacing:.12em;
-  text-transform:uppercase;
-  font-weight:700;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.mobile-nowcast-stats{
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  gap:7px;
-  min-width:0;
-}
-.mobile-nowcast-now{
-  flex:0 0 auto;
-  padding:5px 8px;
-  border-radius:999px;
-  background:#252220;
-  color:#a19d98;
-  font-size:8px;
-  font-weight:700;
-  letter-spacing:.08em;
-  text-transform:uppercase;
-}
-.mobile-nowcast-party,
-.mobile-nowcast-majority{
-  min-width:0;
-  display:flex;
-  align-items:center;
-  gap:5px;
-  white-space:nowrap;
-  line-height:1;
-}
-.mobile-nowcast-party{
-  padding-left:8px;
-  border-left:1px solid #312e2c;
-}
-.mobile-nowcast-dot{
-  width:7px;
-  height:7px;
-  flex:0 0 7px;
-  border-radius:50%;
-  background:var(--c,#e5e1da);
-}
-.mobile-nowcast-party-name{
-  max-width:105px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  font-size:11px;
-  color:#a7a39e;
-  font-weight:600;
-}
-.mobile-nowcast-party-seats{
-  font-size:15px;
-  color:#e5e1da;
-  font-weight:700;
-  letter-spacing:-.025em;
-}
-.mobile-nowcast-majority{
-  padding-left:9px;
-  border-left:1px solid #312e2c;
-  color:#ffe57f;
-}
-.mobile-nowcast-majority strong{
-  font-size:15px;
-  font-weight:700;
-  color:#e5e1da;
-}
-.mobile-nowcast-majority span{
-  font-size:9px;
-  font-weight:600;
-  color:#8b7740;
-  text-transform:uppercase;
-  letter-spacing:.05em;
-}
-body.sticky-nowcast-offset{padding-top:0}
-
-@media(max-width:760px){
-  body.sticky-nowcast-offset{padding-top:77px}
-  .mobile-nowcast-inner{
-    min-height:72px;
-    padding:7px 10px 8px;
-    display:grid;
-    grid-template-columns:1fr;
-    align-items:center;
-    gap:7px;
-  }
-  .mobile-nowcast-brand{
-    width:100%;
-    gap:9px;
-  }
-  .mobile-nowcast-label{
-    font-size:9.5px;
-    letter-spacing:.115em;
-  }
-  .mobile-nowcast-stats{
-    width:100%;
-    justify-content:flex-start;
-    gap:0;
-    overflow:hidden;
-  }
-  .mobile-nowcast-now{
-    display:none;
-  }
-  .mobile-nowcast-party{
-    flex:1 1 0;
-    padding:0 8px;
-  }
-  .mobile-nowcast-party:first-of-type{
-    padding-left:0;
-    border-left:0;
-  }
-  .mobile-nowcast-party-name{
-    max-width:none;
-    min-width:0;
-    flex:1 1 auto;
-    font-size:10px;
-  }
-  .mobile-nowcast-party-seats{
-    font-size:14px;
-  }
-  .mobile-nowcast-majority{
-    flex:0 0 auto;
-    padding-left:8px;
-  }
-  .mobile-nowcast-majority strong{font-size:14px}
-  .mobile-nowcast-majority span{font-size:7px}
-}
-@media(max-width:360px){
-  body.sticky-nowcast-offset{padding-top:75px}
-  .mobile-nowcast-inner{padding-left:8px;padding-right:8px}
-  .mobile-nowcast-label{font-size:8.6px;letter-spacing:.09em}
-  .mobile-nowcast-badge{width:19px;height:13px;flex-basis:19px}
-  .mobile-nowcast-party{padding-left:5px;padding-right:5px;gap:4px}
-  .mobile-nowcast-party-name{font-size:9px}
-  .mobile-nowcast-party-seats{font-size:13px}
-  .mobile-nowcast-majority{padding-left:5px}
-  .mobile-nowcast-majority span{display:none}
-}
 
 
 /* --- v22.1 mobile fix: status badge distribuzione seggi --- */
@@ -1383,9 +1181,6 @@ tbody tr:hover{background:rgba(255,255,255,.02)!important}
 .foot .source-pill{background:transparent!important;border-color:var(--line-2)!important;color:var(--t2)!important;border-radius:4px!important}
 .author-signature,.author-signature a{color:var(--t2)!important;border-bottom-color:var(--line-2)!important}
 
-/* testata fissa sul telefono */
-.mobile-nowcast-sticky{background:rgba(16,14,13,.94)!important;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)!important;box-shadow:none!important}
-
 /* il nero della CDU/CSU su fondo scuro: un grigio ardesia, altrimenti scomparirebbe */
 [style*="#111111"]{--c:var(--union-screen)!important}
 [style*="background:#111111"]{background:var(--union-screen)!important}
@@ -1406,7 +1201,6 @@ svg [stroke="#111111"]{stroke:var(--union-screen)}
 .calib-verdict strong,.calib-verdict b{color:var(--t1)!important}
 /* la striscia occupa tutta la larghezza anche quando a sinistra c'è la colonna della condivisione */
 .flag-ribbon{position:absolute!important;top:0;left:0;right:0;width:auto!important;z-index:5}
-.mobile-nowcast-label{text-transform:none!important;letter-spacing:0!important;font-weight:500!important}
 
 /* compatibilità politica: testi alla misura del resto della pagina */
 .veto-head h3{font-size:19px!important}
@@ -1439,6 +1233,52 @@ svg [stroke="#111111"]{stroke:var(--union-screen)}
 .method-row:nth-child(2) .method-num{background:#dd0000!important;color:#fff!important;border-color:#dd0000!important}
 .method-row:nth-child(3) .method-num{background:#ffce00!important;color:#14100e!important;border-color:#ffce00!important}
 .method-row:nth-child(4) .method-num{background:transparent!important;color:var(--t1)!important;border:1px solid var(--line-2)!important;box-shadow:none!important}
+
+/* ===== barra fissa durante lo scorrimento: chi è in testa e quota 316 ===== */
+.mobile-nowcast-sticky{position:fixed;top:0;left:0;right:0;z-index:700;transform:translateY(-110%);opacity:0;pointer-events:none;transition:transform .22s ease,opacity .18s ease;background:rgba(16,14,13,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.mobile-nowcast-sticky.is-visible{transform:none;opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.mobile-nowcast-sticky{transition:none}}
+.mobile-nowcast-flag{height:6px;background:linear-gradient(#000 0 33.34%,#dd0000 33.34% 66.67%,#ffce00 66.67%)}
+.mobile-nowcast-inner{max-width:1400px;margin:0 auto;padding:9px 16px 11px;display:grid;gap:5px}
+.mobile-nowcast-brand{display:flex;align-items:center;gap:8px;min-width:0}
+.mobile-nowcast-badge{width:18px;height:12px;flex:0 0 18px;border-radius:2px;background:linear-gradient(#000 0 33.34%,#dd0000 33.34% 66.67%,#ffce00 66.67%);box-shadow:0 0 0 1px rgba(255,255,255,.16)}
+.mobile-nowcast-label{font:500 12.5px/1.2 var(--sans);color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mobile-nowcast-stats{display:flex;align-items:baseline;gap:16px;min-width:0}
+.mobile-nowcast-now{display:none}
+.mobile-nowcast-party{display:inline-flex;align-items:baseline;gap:7px;min-width:0;white-space:nowrap}
+.mobile-nowcast-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--c);align-self:center}
+.mobile-nowcast-dot[style*="#111111"]{background:var(--union-screen)}
+.mobile-nowcast-party-name{font:500 14px/1 var(--sans);color:var(--t2)}
+.mobile-nowcast-party-seats{font:600 19px/1 var(--sans);color:var(--t1);font-variant-numeric:tabular-nums}
+.mobile-nowcast-majority{margin-left:auto;display:inline-flex;align-items:baseline;gap:6px;padding-left:14px;border-left:1px solid var(--line-2);white-space:nowrap}
+.mobile-nowcast-majority strong{font:600 19px/1 var(--serif);color:var(--t1);font-variant-numeric:tabular-nums}
+.mobile-nowcast-majority span{font:500 12.5px/1 var(--sans);color:var(--t3)}
+@media(min-width:761px){.mobile-nowcast-inner{grid-template-columns:auto 1fr;align-items:center;gap:24px;padding:10px 24px}.mobile-nowcast-stats{justify-content:flex-end}.mobile-nowcast-majority{margin-left:8px}}
+
+.mobile-nowcast-bar{position:relative;height:6px;margin-top:3px}
+.mobile-nowcast-bar-track{display:flex;height:100%;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.06);gap:1px}
+.mobile-nowcast-bar-tick{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fbf6ee;border-radius:1px;box-shadow:0 0 0 2px rgba(16,14,13,.94)}
+.mobile-nowcast-party+.mobile-nowcast-party{padding-left:14px;border-left:1px solid var(--line-2)}
+@media(min-width:761px){.mobile-nowcast-bar{grid-column:1/-1;margin-top:0}}
+@media(max-width:760px){
+  .mobile-nowcast-stats{gap:12px}
+  .mobile-nowcast-party{gap:6px}
+  .mobile-nowcast-party+.mobile-nowcast-party{padding-left:12px}
+  .mobile-nowcast-party-name{font-size:13px}
+  .mobile-nowcast-party-seats,.mobile-nowcast-majority strong{font-size:17px}
+  .mobile-nowcast-majority{padding-left:12px}
+  .mobile-nowcast-long{display:none}
+}
+@media(max-width:380px){
+  .mobile-nowcast-inner{padding-left:12px;padding-right:12px}
+  .mobile-nowcast-stats{gap:9px}
+  .mobile-nowcast-party{gap:5px}
+  .mobile-nowcast-party+.mobile-nowcast-party,.mobile-nowcast-majority{padding-left:9px}
+  .mobile-nowcast-party-name{font-size:12px}
+  .mobile-nowcast-party-seats,.mobile-nowcast-majority strong{font-size:16px}
+  .mobile-nowcast-majority span{font-size:11.5px}
+}
+@media(max-width:340px){.mobile-nowcast-majority{display:none}}
 </style>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Cpath d='M0 0h3v1H0z' fill='%23000'/%3E%3Cpath d='M0 1h3v1H0z' fill='%23DD0000'/%3E%3Cpath d='M0 2h3v1H0z' fill='%23FFCE00'/%3E%3C/svg%3E">
 </head>
@@ -1456,8 +1296,9 @@ svg [stroke="#111111"]{stroke:var(--union-screen)}
         <span class="mobile-nowcast-now">Nowcast</span>
         <div id="mobileNowcastFirst" class="mobile-nowcast-party"></div>
         <div id="mobileNowcastSecond" class="mobile-nowcast-party"></div>
-        <div class="mobile-nowcast-majority"><strong>316</strong><span>maggioranza</span></div>
+        <div class="mobile-nowcast-majority"><strong>316</strong><span><span class="mobile-nowcast-long">per la </span>maggioranza</span></div>
       </div>
+      <div id="mobileNowcastBar" class="mobile-nowcast-bar" aria-hidden="true"></div>
     </div>
   </div>
 </div>
@@ -3370,6 +3211,11 @@ function updateMobileNowcastSticky(pr=null){
   };
   fill('mobileNowcastFirst',ranked[0]);
   fill('mobileNowcastSecond',ranked[1]);
+  const bar2=document.getElementById('mobileNowcastBar');
+  if(bar2){
+    const segs=SEAT_ORDER.filter(k=>(pr.seats?.[k]||0)>0).map(k=>{const p=partyByKey(k);return `<span style="flex:${pr.seats[k]};background:${screenPartyColor(p.color)}" title="${esc(p.label)} ${pr.seats[k]}"></span>`}).join('');
+    bar2.innerHTML=`<div class="mobile-nowcast-bar-track">${segs}</div><i class="mobile-nowcast-bar-tick" style="left:${(MAJORITY/TOTAL_SEATS*100).toFixed(3)}%"></i>`;
+  }
 }
 function initMobileNowcastSticky(){
   const bar=document.getElementById('mobileNowcastSticky');
