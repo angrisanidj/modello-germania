@@ -15,6 +15,8 @@
 - Via i tic da pagina generata: niente occhielli sopra i titoli, niente bollini decorativi né barrette colorate a sinistra, frasi al posto delle catene con il punto mediano, link senza frecce.
 - Indice «In questa pagina» in cima, sul modello della pagina dei risultati delle midterm; forecast sperimentale spostato in fondo; legenda della compatibilità in colonna e filtrabile; riquadri dei seggi che accendono il partito nell'emiciclo.
 - Mappa dei collegi: bordi sottili, collegio selezionato in evidenza, zoom al clic con il pulsante «Torna alla mappa intera» (anche Reset ed Esc).
+- PNG esportati sempre puliti: mappa senza zoom né collegio evidenziato, emiciclo senza filtri attivi, nessuna transizione a metà; firma in calce.
+- Curva del forecast: i riquadri degli orizzonti si cliccano (anche da tastiera) e calcolano il forecast a quella distanza dal voto.
 - Nessuna modifica a motore statistico, parametri, Monte Carlo o modello territoriale: backtest nazionale, validazione territoriale, seggi e probabilità di coalizione identici prima e dopo.
 
 ## v22.4.5 — 28 agosto 2026
