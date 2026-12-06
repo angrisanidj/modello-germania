@@ -10,6 +10,7 @@
 - Il pannello «Eccezione dei tre collegi» mostra anche la CSU quando da sola resta sotto il 5% nazionale ed entra nel riparto grazie ai collegi vinti (il calcolo dei seggi la trattava già così).
 - Testi aggiornati al 6 dicembre 2026: nessuna elezione anticipata convocata; matrice delle compatibilità riverificata. Novità: veto BSW–AfD ora formale (congresso BSW di Dresda, 28.11.2026: niente coalizione né tolleranza, sì a maggioranze sui singoli temi; l'autotest della matrice è aggiornato di conseguenza); nuovo deliberato FDP del 30.11.2026 (niente accordi né coalizioni con AfD e Linke); conferme CDU su AfD e Linke, di SPD, Verdi e Linke sull'AfD, di Söder sui Verdi; Linke della Sassonia-Anhalt contro il BSW.
 - Card social (X e Instagram) ridisegnate sullo stile della card spagnola: fondo scuro, Lora e Inter, tabella voti e seggi, emiciclo disegnato direttamente sul canvas con gli stessi colori della pagina.
+- Rifinitura grafica: corpo minimo dei testi a 12 px, compatibilità politica più leggibile, etichette in tondo invece che in maiuscolo spaziato, icona di Threads vettoriale, riquadri dei seggi tre per tre, numeri del metodo nei colori della bandiera.
 - Nessuna modifica a motore statistico, parametri, Monte Carlo o modello territoriale: backtest nazionale, validazione territoriale, seggi e probabilità di coalizione identici prima e dopo.
 
 ## v22.4.5 — 28 agosto 2026
