@@ -3,8 +3,8 @@
   "source": "Wahlrecht.de",
   "status": "verified",
   "mode": "automated",
-  "verifiedAt": "2026-12-09T20:44:55.854515Z",
-  "asOfDate": "2026-12-08",
+  "verifiedAt": "2026-12-10T14:22:24.809762Z",
+  "asOfDate": "2026-12-10",
   "windowDays": 14,
   "staleAfterHours": 36,
   "parserVersion": 2,
@@ -24,7 +24,7 @@
     },
     {
       "institute": "Forschungsgruppe Wahlen",
-      "date": "2026-11-27"
+      "date": "2026-12-10"
     },
     {
       "institute": "GMS",
@@ -37,6 +37,10 @@
     {
       "institute": "INSA",
       "date": "2026-12-08"
+    },
+    {
+      "institute": "Ipsos",
+      "date": "2026-12-10"
     },
     {
       "institute": "pollytix",
