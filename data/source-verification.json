@@ -3,7 +3,7 @@
   "source": "Wahlrecht.de",
   "status": "verified",
   "mode": "automated",
-  "verifiedAt": "2026-12-15T10:00:06.151939Z",
+  "verifiedAt": "2026-12-16T05:53:42.570936Z",
   "asOfDate": "2026-12-15",
   "windowDays": 14,
   "staleAfterHours": 36,
@@ -16,7 +16,7 @@
   "eligible": [
     {
       "institute": "Forsa",
-      "date": "2026-12-08"
+      "date": "2026-12-15"
     },
     {
       "institute": "Forschungsgruppe Wahlen",
@@ -32,7 +32,7 @@
     },
     {
       "institute": "INSA",
-      "date": "2026-12-13"
+      "date": "2026-12-15"
     },
     {
       "institute": "YouGov",
