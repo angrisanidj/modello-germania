@@ -3,8 +3,8 @@
   "source": "Wahlrecht.de",
   "status": "verified",
   "mode": "automated",
-  "verifiedAt": "2026-12-20T17:15:08.614168Z",
-  "asOfDate": "2026-12-20",
+  "verifiedAt": "2026-12-21T14:59:51.125788Z",
+  "asOfDate": "2026-12-21",
   "windowDays": 14,
   "staleAfterHours": 36,
   "parserVersion": 2,
@@ -31,12 +31,8 @@
       "date": "2026-12-10"
     },
     {
-      "institute": "GMS",
-      "date": "2026-12-07"
-    },
-    {
       "institute": "INSA",
-      "date": "2026-12-20"
+      "date": "2026-12-21"
     },
     {
       "institute": "YouGov",
