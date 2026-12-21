@@ -1,5 +1,13 @@
 # Changelog v22
 
+## Sondaggi fermi nel browser — 22 dicembre 2026
+
+- Chi tornava sulla pagina poteva vedere per settimane i sondaggi salvati alla prima visita: il controllo scaduto veniva rinviato a caso tra 1 e 60 minuti, e a ogni nuova apertura l'attesa ripartiva.
+- Ora il foglio viene letto a ogni apertura. La copia salvata resta visibile solo finché arriva la risposta.
+- A pagina aperta il controllo si ripete circa ogni ora (prima ogni 12) e quando si torna sulla scheda dopo almeno 10 minuti.
+- Foglio non raggiungibile: la pagina lo segnala e riprova dopo 10 minuti, invece di tacere per 12 ore.
+- Nessuna modifica ai calcoli: medie, seggi, simulazioni e backtest restano identici.
+
 ## Grafica allineata al sito Spagna — 6 dicembre 2026
 
 - Tema scuro del sito `risultati-spagna` nei colori tedeschi: fondo caldo, titoli in Lora e testo in Inter, pannelli piatti, striscia nero-rosso-oro in cima e, in sottofondo in alto a destra, la bandiera federale mossa dal vento (`bandiera-sfondo.svg`), come la bandiera spagnola del sito Spagna.

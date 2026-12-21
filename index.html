@@ -1755,9 +1755,12 @@ const SHARE_CARD_VERSION='20260827v22_4_final';
 // precedente (colonne dei partiti sbagliate prima del 2025) non vanno riusati.
 const CACHE_KEY='de_poll_dashboard_v22_6_colonne';
 try{localStorage.removeItem('de_poll_dashboard_v21_3_editorial')}catch(e){}
-const POLL_REFRESH_BASE_MS=12*60*60*1000;
-const POLL_REFRESH_JITTER_MS=60*60*1000;
-let pollRefreshTimer=null;
+// Il foglio viene letto a ogni apertura; a pagina aperta, circa ogni ora e quando si torna sulla scheda.
+const POLL_REFRESH_BASE_MS=60*60*1000;
+const POLL_REFRESH_JITTER_MS=5*60*1000;
+const POLL_REFRESH_RETRY_MS=10*60*1000;
+const POLL_REFRESH_RETURN_MS=10*60*1000;
+let pollRefreshTimer=null,pollRefreshInFlight=false;
 const DAILY_SNAPSHOT_KEY='de_poll_dashboard_daily_snapshot_v21';
 const CACHE_MS=24*60*60*1000;
 const DAY=86400000;
@@ -2022,14 +2025,12 @@ function schedulePollRefresh(targetTs=null){
   clearTimeout(pollRefreshTimer);pollRefreshTimer=null;if(!state.polls.length)return;
   const now=Date.now();let target=Number(targetTs||state.nextPollCheckAt);
   if(!Number.isFinite(target))target=nextPollRefreshTimestamp(state.fetchedAt?.getTime?.()||now);
-  // Se la scadenza è già passata, non interroghiamo la fonte all'apertura:
-  // distribuiamo il controllo nei successivi 1–60 minuti.
-  if(target<=now)target=now+Math.max(60*1000,randomPollRefreshJitter());
+  // Una scadenza già passata non si rinvia: il controllo parte subito (setTimeout minimo qui sotto).
   state.nextPollCheckAt=target;persistPollSchedule(target);
   pollRefreshTimer=setTimeout(refreshPollsInBackground,Math.max(1000,target-now));
 }
 function deferPollRefreshAfterFailure(){
-  const target=nextPollRefreshTimestamp(Date.now());state.nextPollCheckAt=target;persistPollSchedule(target);schedulePollRefresh(target);
+  schedulePollRefresh(Date.now()+POLL_REFRESH_RETRY_MS);
 }
 
 // Input Integrity Hotfix v22.4.4 — supplemento versionato di osservazioni
@@ -2099,29 +2100,34 @@ async function applyFetchedPolls(polls,{sourceLabel='Fonte controllata',quiet=fa
 async function fetchData(force=false){
   clearError();const cached=safeStorageGet(CACHE_KEY);let cachedObj=null;
   if(cached){try{cachedObj=JSON.parse(cached)}catch{cachedObj=null}}
-  // Se esiste una cache, all'apertura la usiamo sempre senza interrogare la fonte.
-  // Il prossimo controllo viene pianificato dal timestamp persistito; se è scaduto,
-  // viene dilazionato casualmente entro l'ora successiva per evitare raffiche di richieste.
+  // La copia salvata serve solo a non lasciare la pagina vuota mentre si legge il foglio:
+  // la fonte viene interrogata a ogni apertura e la pagina si aggiorna appena arrivano i dati.
   if(!force&&cachedObj?.polls?.length){
     state.polls=mergeInputHotfixSupplement(deserializePolls(cachedObj.polls));state.fetchedAt=new Date(cachedObj.fetchedAt||Date.now());
-    let next=Number(cachedObj.nextCheckAt);
-    if(!Number.isFinite(next))next=nextPollRefreshTimestamp(Number(cachedObj.fetchedAt)||Date.now());
-    state.nextPollCheckAt=next;renderAll();schedulePollRefresh(next);
-    setStatus('ok',`Dati salvati nel browser. Ultimo controllo il ${fmtAlle(state.fetchedAt)}. Prossimo controllo il ${fmtNextPollCheck(state.nextPollCheckAt)}.`);return;
+    // Controllo dovuto subito; se la scheda è in secondo piano, parte appena torna visibile.
+    state.nextPollCheckAt=Date.now();renderAll();
+    setStatus('loading',`Sondaggi salvati il ${fmtAlle(state.fetchedAt)}. Controllo se ce ne sono di nuovi…`);
+    refreshPollsInBackground();return;
   }
   setStatus('loading',force?'Controllo aggiornamenti in corso…':'Primo caricamento dei dati…');
   try{const polls=await loadGViz();await applyFetchedPolls(polls,{sourceLabel:force?'Aggiornamento manuale':'Fonte controllata'})}
   catch(e){if(cachedObj?.polls?.length){state.polls=mergeInputHotfixSupplement(deserializePolls(cachedObj.polls));state.fetchedAt=new Date(cachedObj.fetchedAt);state.nextPollCheckAt=Number(cachedObj.nextCheckAt)||nextPollRefreshTimestamp(Date.now());if(state.polls.length){renderAll();schedulePollRefresh(state.nextPollCheckAt);setStatus('error',`Fonte esterna non disponibile · dati memorizzati del ${state.fetchedAt.toLocaleString('it-IT')}`);showError((e?.message||'Errore nel caricamento')+' Viene mostrata l’ultima copia disponibile sul dispositivo.');return}}setStatus('error','Errore nel caricamento dei dati');showError((e?.message||'Errore sconosciuto')+' La dashboard ha provato sia il feed Google Visualization sia l’esportazione CSV del foglio.')}
 }
 async function refreshPollsInBackground(){
-  pollRefreshTimer=null;
-  if(document.hidden){schedulePollRefresh(Date.now()+30*60*1000);return}
+  clearTimeout(pollRefreshTimer);pollRefreshTimer=null;
+  // Scheda in secondo piano: il controllo resta scaduto e parte appena la scheda torna visibile.
+  if(document.hidden||pollRefreshInFlight)return;
+  pollRefreshInFlight=true;
   try{
     const polls=await loadGViz(),changed=await applyFetchedPolls(polls,{sourceLabel:'Controllo automatico',quiet:true});
     if(changed)setStatus('ok',`Nuovi sondaggi trovati. Modello aggiornato il ${fmtAlle(new Date())}. Prossimo controllo il ${fmtNextPollCheck(state.nextPollCheckAt)}.`);
     else setStatus('ok',`Nessun nuovo sondaggio. Prossimo controllo il ${fmtNextPollCheck(state.nextPollCheckAt)}.`);
-  }catch(e){console.warn('Controllo automatico dei sondaggi non riuscito:',e);deferPollRefreshAfterFailure()}
+  }catch(e){
+    console.warn('Controllo automatico dei sondaggi non riuscito:',e);deferPollRefreshAfterFailure();
+    setStatus('error',`Foglio dei sondaggi non raggiungibile: restano i dati del ${fmtAlle(state.fetchedAt)}. Nuovo tentativo il ${fmtNextPollCheck(state.nextPollCheckAt)}.`);
+  }finally{pollRefreshInFlight=false}
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!state.polls.length)return;const now=Date.now();if(Number(state.nextPollCheckAt)<=now||now-(state.fetchedAt?.getTime?.()||0)>=POLL_REFRESH_RETURN_MS)refreshPollsInBackground()});
 
 function pollsInWindow(endDate,days){const end=dayKey(endDate),start=end-(days-1)*DAY;return state.polls.filter(p=>{const t=dayKey(p.date);return t>=start&&t<=end})}
 function avgAt(date,days){const rows=pollsInWindow(date,days),out={date:new Date(date),count:rows.length};for(const party of PARTIES){const vals=rows.map(r=>r[party.key]).filter(Number.isFinite);out[party.key]=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null}return out}
