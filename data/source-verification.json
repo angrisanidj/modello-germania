@@ -3,8 +3,8 @@
   "source": "Wahlrecht.de",
   "status": "verified",
   "mode": "automated",
-  "verifiedAt": "2026-12-21T14:59:51.125788Z",
-  "asOfDate": "2026-12-21",
+  "verifiedAt": "2026-12-22T13:53:18.583626Z",
+  "asOfDate": "2026-12-22",
   "windowDays": 14,
   "staleAfterHours": 36,
   "parserVersion": 2,
@@ -24,7 +24,7 @@
     },
     {
       "institute": "Forsa",
-      "date": "2026-12-15"
+      "date": "2026-12-22"
     },
     {
       "institute": "Forschungsgruppe Wahlen",
