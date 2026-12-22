@@ -2,6 +2,7 @@
 
 ## Passaggio grafico — 22 dicembre 2026
 
+- Assistenti IA: icone vettoriali di un solo colore al posto delle immagini sgranate con il fondo bianco (raccolta LobeHub Icons, licenza MIT); descrizioni più brevi.
 - Titoli di sezione più grandi, con la spiegazione a destra e un filetto di separazione. Il titolo dell’emiciclo non riporta più un numero di seggi diverso da quello delle simulazioni.
 - «Chi esclude chi»: i veti tra partiti in una griglia; ogni casella apre motivazione e fonti. L’elenco completo resta disponibile a richiesta.
 - Barre dei seggi in righe sottili, con seggi centrali e intervallo a destra. Riepilogo dei collegi accanto alla mappa, comandi del grafico nel tempo su una riga, niente riquadri vuoti prima di calcolare la previsione.
