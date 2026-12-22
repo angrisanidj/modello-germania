@@ -2,12 +2,16 @@
 
 ## Passaggio grafico — 22 dicembre 2026
 
+- Titoli di sezione più grandi, con la spiegazione a destra e un filetto di separazione. Il titolo dell’emiciclo non riporta più un numero di seggi diverso da quello delle simulazioni.
+- «Chi esclude chi»: i veti tra partiti in una griglia; ogni casella apre motivazione e fonti. L’elenco completo resta disponibile a richiesta.
+- Barre dei seggi in righe sottili, con seggi centrali e intervallo a destra. Riepilogo dei collegi accanto alla mappa, comandi del grafico nel tempo su una riga, niente riquadri vuoti prima di calcolare la previsione.
+- Differenze sul 2025 senza verde e rosso: basta il segno.
 - Prima schermata: indicatori e indice subito sotto il titolo; emiciclo e seggi per partito nello stesso riquadro, con voti, seggi, intervallo all'80% e differenza dal 2025 in tabella.
 - «Quanto possono variare i risultati»: al posto di nove riquadri, una barra per partito che sfuma con le simulazioni: la forza del colore in ogni punto è la quota delle 50.000 simulazioni in cui il partito ottiene almeno quei seggi. Un taglio segna il risultato centrale, una linea bianca i seggi del 2025; passando sulla barra, o toccandola, si legge la probabilità esatta. Il titolo si aggiorna con i dati e il grafico si scarica in PNG (16:9 e 5:2). Tabelle compatte per la probabilità di ottenere seggi e di maggioranza. Stesso disegno per la previsione sperimentale.
 - Note di metodo e testo della richiesta all'IA in riquadri che si aprono a richiesta; i testi restano gli stessi.
 - Mappa: elenco degli otto collegi più in bilico, cliccabile.
 - Nuovo indicatore in cima: quante coalizioni da almeno 316 seggi sono possibili senza veti, con il collegamento al simulatore. Il numero di sondaggi degli ultimi 30 giorni passa sotto «Ultimo sondaggio».
-- Indice in una riga con nomi brevi; quota 316 al centro dell'emiciclo; misure delle verifiche in un'unica striscia; testi e titoli dei riquadri alla stessa misura.
+- Indice «In questa pagina» in una barra di navigazione; da computer prosegue nella fascia fissa in alto e segna la sezione in cui ci si trova; quota 316 al centro dell'emiciclo; misure delle verifiche in un'unica striscia; testi e titoli dei riquadri alla stessa misura.
 - Andamento nel tempo: nome e valore di ogni partito in fondo alla linea. Prima le etichette erano tagliate dal riquadro, anche nel PNG.
 - Simulatore: la combinazione scelta resta evidenziata e si seleziona anche da tastiera. Su telefono le fonti dei veti si aprono a richiesta.
 - Nota sul calendario elettorale spostata accanto alla previsione. Su telefono si vedono 8 sondaggi, con il pulsante per mostrarli tutti e 30.

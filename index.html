@@ -1601,16 +1601,114 @@ button.veto-level,.veto-level{letter-spacing:0!important}
 .mc-head h3#seatNews,.barre-titolo{font-family:var(--serif)!important;font-size-adjust:none!important;font-weight:600!important;font-size:26px!important;line-height:1.2!important;letter-spacing:-.012em!important;color:var(--t1)!important;margin:0 0 8px!important;max-width:33em;text-wrap:balance}
 .barre-titolo{margin-top:6px!important}.mc-head p,.barre-guida{font-size:15px!important;max-width:78ch}.barre-guida{color:var(--t2);margin:0 0 20px}
 .mc-head .graphic-export-group{flex:0 0 auto}.barre+*{margin-top:18px}
-.stretto{display:none}
-.barre{position:relative;min-height:300px}.barre svg{display:block;width:100%;overflow:visible}
+.barre{position:relative;min-height:220px}.barre svg{display:block;width:100%;overflow:visible}
 .barre text{font-family:var(--sans);font-variant-numeric:tabular-nums;pointer-events:none}.barre text.serif{font-family:var(--serif);letter-spacing:-.02em}
 .barre .piene{clip-path:inset(0 0 0 0);transition:clip-path .9s cubic-bezier(.2,.7,.2,1)}.barre.attesa .piene{clip-path:inset(0 100% 0 0)}
 .barre-soglia{font-size:15.5px;line-height:1.5;color:var(--t2);margin:18px 0 0;max-width:92ch}.barre-soglia strong{color:var(--t1);font-weight:600}
 .barre-note{font-size:13.5px;color:var(--t3);margin:8px 0 0;max-width:92ch}.barre-soglia+.barre-note{margin-top:8px}
-@media(max-width:760px){.largo{display:none}.stretto{display:inline}}
 @media(max-width:640px){.mc-head h3#seatNews,.barre-titolo{font-size:23px!important}.mc-head .graphic-export-group{margin-top:14px}}
 @media(prefers-reduced-motion:reduce){.barre .piene{transition:none}}
 @media print{.barre.attesa .piene{clip-path:none}}
+/* ===== terzo giro ===== */
+/* indice: una barra di navigazione; scorrendo, da computer, prosegue nella fascia fissa in alto e segna la sezione in cui ci si trova */
+.page-index{display:flex!important;align-items:center;gap:0 44px;margin:20px 0 0!important;border-top:1px solid var(--line-2)!important;border-bottom:1px solid var(--line-2)!important;background:#100e0d!important}
+.page-index[hidden]{display:none!important}
+.page-index-h{display:block!important;flex:0 0 auto;font:600 16px/1.3 var(--serif)!important;color:var(--t1)!important;border:0!important;margin:0!important;padding:0!important}
+.page-index ol{display:flex!important;flex-wrap:nowrap!important;flex:1 1 auto;justify-content:space-between;gap:0 20px!important;min-width:0;overflow-x:auto;scrollbar-width:none}
+.page-index ol::-webkit-scrollbar{display:none}
+.page-index li{flex:0 0 auto}
+.page-index a{display:block;position:relative;padding:14px 0 13px!important;font-size:14.5px!important;line-height:1.3;white-space:nowrap;color:var(--t2)!important}
+.page-index a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:transparent}
+.page-index a:hover{color:var(--t1)!important}.page-index a:hover .t{text-decoration:none!important}.page-index a:hover::after{background:rgba(255,255,255,.28)}
+.page-index a[aria-current]{color:var(--t1)!important;font-weight:600}.page-index a[aria-current]::after{background:#ffce00}
+.page-index a:focus-visible{outline:2px solid #ffce00;outline-offset:-3px}
+.page-index+.section-title{border-top:0!important;margin-top:40px!important;padding-top:0!important}
+@media(max-width:1100px){.page-index{gap:0 20px}.page-index-h{display:none!important}}
+@media(max-width:760px){.page-index{display:block!important;margin-right:-12px!important;padding-top:12px!important}.page-index-h{display:block!important}.page-index ol{justify-content:flex-start;gap:0 22px!important;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);padding-right:44px!important}.page-index a{padding:11px 0 12px!important;font-size:15px!important}}
+
+.indice-fisso{display:none}
+@media(min-width:761px){
+  .mobile-nowcast-inner{grid-template-columns:auto minmax(0,1fr) auto!important;gap:0 20px!important;padding:0 24px 9px!important}.mobile-nowcast-label{display:none}
+  .indice-fisso{display:block;min-width:0;overflow-x:auto;scrollbar-width:none}.indice-fisso::-webkit-scrollbar{display:none}
+  .indice-fisso ol{display:flex;gap:0 20px;list-style:none;margin:0;padding:0}.indice-fisso li{flex:0 0 auto}.indice-fisso .n{display:none}
+  .indice-fisso a{display:block;position:relative;padding:15px 0 13px;font:500 14px/1.2 var(--sans);color:var(--t2);text-decoration:none;white-space:nowrap}.indice-fisso a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:3px}
+  .indice-fisso a:hover{color:var(--t1)}.indice-fisso a:hover::after{background:rgba(255,255,255,.28)}.indice-fisso a[aria-current]{color:var(--t1)}.indice-fisso a[aria-current]::after{background:#ffce00}
+  .indice-fisso a:focus-visible{outline:2px solid #ffce00;outline-offset:-3px}
+  .mobile-nowcast-long{display:none}
+}
+
+/* testata: il pulsante di aggiornamento non è l'azione principale, la pagina si aggiorna da sola */
+.hero .actions #refreshBtn{background:none!important;color:var(--t1)!important;border:1px solid var(--line-2)!important;box-shadow:none!important}
+.hero .actions #refreshBtn:hover{background:rgba(255,255,255,.07)!important}
+body::before{width:min(560px,42vw)!important;aspect-ratio:5/3}
+@media(max-width:640px){.hero .actions{grid-template-columns:repeat(3,auto)!important;gap:6px!important}.hero .actions #refreshBtn{grid-column:auto!important}.hero .actions>*{font-size:13px!important;padding:8px 6px!important;min-height:42px!important;white-space:nowrap}body::before{width:92vw!important}}
+
+/* sezioni: titolo grande a sinistra, spiegazione a destra, un filetto che le separa */
+.section-title,.ai-section-break{margin-top:76px!important}
+.section-title{border-top:1px solid var(--line-2)!important;padding-top:24px!important;margin-bottom:22px!important}
+.section-title h2,.ai-section-heading h2{font-size:clamp(28px,2.7vw,37px)!important;line-height:1.1!important;letter-spacing:-.018em!important;margin:0!important;text-wrap:balance}
+.section-title p,.ai-section-heading p{font-size:15.5px!important;line-height:1.55!important;margin:0!important}
+.section-title .badge,.ai-lab-badge{border:0!important;background:none!important;padding:0!important;color:var(--t3)!important;font-size:13.5px!important;font-weight:400!important}
+.projection-head h2,.mc-head h3#seatNews,.barre-titolo{font-size:22px!important;text-wrap:balance}
+@media(min-width:1000px){
+  .section-title,.ai-section-heading{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 40px!important;align-items:start!important}
+  .section-title>div,.ai-section-heading>div{display:contents!important}
+  .section-title h2,.ai-section-heading h2{grid-column:1;grid-row:1/span 3}
+  .section-title p,.ai-section-heading p,.section-title .badge,.ai-lab-badge{grid-column:2;justify-self:start;max-width:80ch!important;padding-top:5px!important}
+}
+@media(max-width:999px){.section-title,.ai-section-break{margin-top:58px!important}.section-title{display:block!important;padding-top:20px!important}.section-title p,.ai-section-heading p{margin-top:9px!important}.section-title .badge{display:inline-block;margin-top:8px}}
+
+/* differenze sul 2025: il segno basta, verde e rosso qui sembrerebbero un giudizio */
+#seatStrip .seat-tile .plus,#seatStrip .seat-tile .minus,.mini-tre .delta,.mini-tre .delta.up,.mini-tre .delta.down{color:var(--t1)!important}
+
+/* mappa: riepilogo di fianco, esportazione in alto a destra come negli altri riquadri */
+@media(min-width:1000px){
+  .map-card{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr);align-content:start}
+  .map-card>.map-head{grid-column:1/-1;padding-right:250px!important;border-bottom:0!important}
+  .map-card>.graphic-export-inline{position:absolute;top:20px;right:22px;padding:0!important;border:0!important;margin:0!important}
+  .map-card>.map-summary{grid-column:1;display:flex!important;flex-direction:column;align-items:flex-start;gap:9px!important;padding:12px 0 0 22px!important;align-self:start}
+  .map-card>.map-summary .rompi{display:none}
+  .map-card>.map-summary .map-summary-chip{min-height:0!important;padding:3px 0!important;text-align:left;line-height:1.4}
+  .map-card>.map-summary .map-party-filter+.map-summary-chip:not(.map-party-filter),.map-card>.map-summary .rompi~.map-summary-chip:not(.scenario){display:block!important;margin-top:4px}
+  .map-card>.germany-map-wrap{grid-column:2}
+  #germanyDistrictMap{height:700px!important}
+}
+
+/* comandi con un nome */
+.controls .comando{align-self:center;font-size:13.5px;color:var(--t3);margin-right:4px}
+
+/* veti: una griglia da leggere a colpo d'occhio, il dettaglio di fianco */
+.veto-vista{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start;margin:18px 0 6px}
+.veto-grid table{width:100%!important;min-width:0!important;border-collapse:separate!important;border-spacing:3px!important;table-layout:fixed}
+.veto-grid th,.veto-grid td{padding:0!important;border:0!important;background:none!important;height:40px;text-align:center!important;vertical-align:middle;box-shadow:none!important;position:static!important}
+.veto-grid thead td,.veto-grid tbody th{width:98px}
+.veto-grid thead th,.veto-grid thead td{height:26px;font-size:13px!important;font-weight:500!important;color:var(--t2)!important}
+.veto-grid tbody th{font-size:14.5px!important;font-weight:600!important;color:var(--t1)!important;text-align:left!important;white-space:nowrap}
+.veto-grid th .party-dot{display:inline-block!important;width:9px!important;height:9px!important;border-radius:50%!important;background:var(--c)!important;box-shadow:none!important;opacity:1!important;margin:0 7px 0 0!important;vertical-align:1px}
+.veto-grid button{display:flex!important;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;min-height:0!important;padding:0!important;border:0!important;border-radius:3px!important;font:500 13px/1 var(--sans)!important;color:#fff!important;box-shadow:none;cursor:pointer;transition:opacity .15s}
+.veto-grid button b{font-size:17px;line-height:1}
+.veto-grid button.formal{background:#8f1f2c!important}.veto-grid button.strong{background:#7d5a0c!important}.veto-grid button.difficult{background:#4a4541!important}
+.veto-grid button:hover{filter:brightness(1.2)}.veto-grid button[aria-pressed=true]{box-shadow:0 0 0 2px #1c1918,0 0 0 4px #f4f0e8!important;position:relative;z-index:1}
+.veto-grid button:focus-visible{outline:2px solid #ffce00;outline-offset:4px}.veto-grid button.spento{opacity:.25}
+.veto-grid td>i{display:block;width:100%;height:40px;border-radius:3px;border:1px solid rgba(255,255,255,.1)}
+.veto-detail .veto-item{background:none!important;border:0!important;padding:0!important}
+.veto-detail .veto-pair{font-size:18px!important;margin-bottom:8px}.veto-detail .veto-desc{font-size:15px!important;line-height:1.55!important}
+.veto-detail .veto-fonti>summary{display:none!important}
+.veto-tutte{margin-top:14px}.veto-tutte .veto-list{padding:6px 0 10px}
+.veto-panel .coalition-level-legend{gap:26px!important}.veto-panel .coalition-level-legend>div{background:none!important;border:0!important;padding:0!important}
+.veto-panel .coalition-level-legend>div.is-on b{outline:1px solid currentColor;outline-offset:2px}
+.compatibility-box.neutral{display:none!important}
+@media(max-width:900px){.veto-vista{grid-template-columns:minmax(0,1fr);gap:18px}.veto-panel .coalition-level-legend{gap:14px!important}}
+@media(max-width:640px){.veto-grid table{border-spacing:2px!important}.veto-grid thead td,.veto-grid tbody th{width:76px}.veto-grid tbody th{font-size:13.5px!important}.veto-grid th .party-dot{margin-right:5px!important}.veto-grid thead th{font-size:10.5px!important;letter-spacing:-.02em}.veto-grid button span{display:none}}
+
+/* previsione: finché non si calcola, niente riquadri vuoti */
+.forecast-results:has(#forecastThreshold>.empty-small) .forecast-side{display:none!important}
+
+/* andamento nel tempo: comandi su una riga, grafico più alto, esportazione in alto a destra */
+.comandi{display:flex;flex-wrap:wrap;gap:10px 34px;padding:14px 20px 2px}.comandi .controls{display:flex!important;align-items:center;gap:6px!important;padding:0!important;margin:0!important}
+@media(min-width:1000px){.trend-card{position:relative}.trend-card .cardhead{padding-right:260px!important}.trend-card>.graphic-export-inline{position:absolute;top:18px;right:20px;padding:0!important;margin:0!important;border:0!important}.trend-card .chartbox{height:530px!important}}
+@media(max-width:640px){.comandi{padding:12px 14px 0;gap:10px}.comandi .controls{flex-wrap:nowrap;width:100%}.comandi .comando{flex:0 0 62px}.comandi .controls button{flex:1 1 0;min-width:0}}
+@media(max-width:370px){.kpis .kpi .value{font-size:20px!important;white-space:nowrap}}
 *{font-size-adjust:.53!important}svg text,.mobile-nowcast-majority strong,.page-index-h,h1 *,h2 *,h3 *{font-size-adjust:none!important}
 </style>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Cpath d='M0 0h3v1H0z' fill='%23000'/%3E%3Cpath d='M0 1h3v1H0z' fill='%23DD0000'/%3E%3Cpath d='M0 2h3v1H0z' fill='%23FFCE00'/%3E%3C/svg%3E">
@@ -1625,6 +1723,7 @@ button.veto-level,.veto-level{letter-spacing:0!important}
         <span class="mobile-nowcast-badge" aria-hidden="true"></span>
         <div class="mobile-nowcast-label">Daniele Angrisani · Sondaggi e proiezioni</div>
       </div>
+      <nav id="indiceFisso" class="indice-fisso" aria-label="Sezioni della pagina"></nav>
       <div class="mobile-nowcast-stats">
         <span class="mobile-nowcast-now">Stima di oggi</span>
         <div id="mobileNowcastFirst" class="mobile-nowcast-party"></div>
@@ -1667,7 +1766,7 @@ button.veto-level,.veto-level{letter-spacing:0!important}
     <div class="card kpi"><div class="label">Partito in testa</div><div id="kpiLeader" class="value">—</div><div id="kpiLeaderMeta" class="meta">—</div></div>
     <div class="card kpi"><div class="label">Vantaggio sul secondo partito</div><div id="kpiLead" class="value">—</div><div id="kpiLeadMeta" class="meta">—</div></div>
     <div class="card kpi"><div class="label">Ultimo sondaggio</div><div id="kpiLatest" class="value">—</div><div id="kpiLatestMeta" class="meta">—</div></div>
-    <div class="card kpi"><div class="label">Maggioranze possibili senza veti</div><div id="kpiCount" class="value">—</div><div id="kpiCountMeta" class="meta">—</div></div>
+    <div class="card kpi"><div class="label">Maggioranze senza veti</div><div id="kpiCount" class="value">—</div><div id="kpiCountMeta" class="meta">—</div></div>
   </section>
   <nav id="pageIndex" class="page-index" aria-label="In questa pagina"></nav>
 
@@ -1724,7 +1823,7 @@ button.veto-level,.veto-level{letter-spacing:0!important}
   <div class="section-title" id="probabilisticSection"><div><div class="section-kicker">Incertezza</div><h2 data-indice="Incertezza">Quanto possono variare i risultati</h2><p>Il punto di partenza è la media ponderata dei sondaggi degli ultimi 14 giorni. Nelle 50.000 simulazioni i consensi possono variare a livello nazionale. In ogni collegio contano anche le variazioni regionali e locali: entrambe possono cambiare il vincitore e decidere se un partito sotto il 5% arriva primo nei tre collegi necessari.</p></div></div>
   <section class="mc-layout">
     <div class="card mc-card">
-      <div class="mc-head"><div><h3 id="seatNews">Distribuzione dei seggi</h3><p><span class="largo">Più il colore è acceso, più spesso il partito arriva fin lì nelle 50.000 simulazioni. Il taglio nella barra segna il risultato centrale, la linea bianca i seggi del 2025.</span><span class="stretto">Più il colore è acceso, più spesso il partito arriva fin lì. Il taglio è il risultato centrale, la linea bianca il 2025. Dei due numeri sotto, il primo è raggiunto 9 volte su 10, il secondo 1 su 10.</span></p></div><div class="graphic-export-group" data-graphic-group="distribuzione"><select data-export-ratio aria-label="Formato dell’immagine con la distribuzione dei seggi"><option value="16:9">16:9</option><option value="5:2">5:2</option></select><button type="button" data-export-graphic="distribuzione">PNG</button><button type="button" data-share-graphic="distribuzione">Condividi</button></div><span id="mcStatus" class="mc-status">In attesa dei dati</span></div>
+      <div class="mc-head"><div><h3 id="seatNews">Distribuzione dei seggi</h3><p>Più il colore è acceso, più spesso il partito arriva fin lì nelle 50.000 simulazioni. Il taglio scuro è il risultato centrale, la linea bianca il 2025.</p></div><div class="graphic-export-group" data-graphic-group="distribuzione"><select data-export-ratio aria-label="Formato dell’immagine con la distribuzione dei seggi"><option value="16:9">16:9</option><option value="5:2">5:2</option></select><button type="button" data-export-graphic="distribuzione">PNG</button><button type="button" data-share-graphic="distribuzione">Condividi</button></div><span id="mcStatus" class="mc-status">In attesa dei dati</span></div>
       <div id="mcPartyGrid" class="mc-party-grid"><div class="empty-small">La simulazione partirà dopo il caricamento dei sondaggi.</div></div>
       <details class="mc-note nota"><summary>Come si costruiscono gli scenari</summary>Ogni partito parte dalla propria media nei sondaggi, senza correzioni fisse. Il modello simula 50.000 risultati possibili con il metodo Monte Carlo. Estrae per ciascun partito variazioni nazionali indipendenti che seguono una curva a campana. La loro ampiezza tipica parte da 1,3 punti percentuali e aumenta di poco con la quota di voto (esponente 0,10, limiti dal 75% al 125% del valore di base). Le percentuali restano positive e vengono riportate a un totale del 100%. A livello locale il modello aggiunge le variazioni proprie di ogni Land e di ogni collegio, stimate dagli scarti che l’andamento nazionale da solo non spiega tra il 2021 e il 2025. Per l’emiciclo sceglie la simulazione più vicina alle mediane dei partiti, tenendo conto dell’ampiezza dei rispettivi intervalli all’80%: uno scarto di pochi seggi pesa di più se l’intervallo è stretto. A ogni aggiornamento il calcolo viene eseguito una sola volta, in 50 blocchi da 1.000 simulazioni in background. Il risultato viene salvato sul dispositivo.<span id="mcErrorStructure" class="mc-coal-inline"></span></details>
     </div>
@@ -1831,8 +1930,8 @@ button.veto-level,.veto-level{letter-spacing:0!important}
       </div>
 
       <aside class="veto-panel">
-        <div class="veto-head"><span class="veto-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 14.6 7.8 16.2a3.2 3.2 0 0 1-4.5-4.5l3.3-3.3a3.2 3.2 0 0 1 4.5 0"/><path d="m14.6 9.4 1.6-1.6a3.2 3.2 0 0 1 4.5 4.5l-3.3 3.3a3.2 3.2 0 0 1-4.5 0"/><path d="M8 12h8"/><path d="M5 5 19 19"/></svg></span><div><h3>Compatibilità politica</h3><p>Ogni voce indica quale ostacolo esiste a un’alleanza, su quale fonte si basa la valutazione e quando è stata verificata. La compatibilità politica si valuta separatamente dal numero di seggi.</p></div></div>
-        <div class="coalition-level-legend"><div class="formal" data-veto-filter="formal" role="button" tabindex="0" aria-pressed="false"><b>Veto formale<em data-veto-count="formal"></em></b><span>Una decisione ufficiale di partito esclude la coalizione o una determinata forma di collaborazione.</span></div><div class="strong" data-veto-filter="strong" role="button" tabindex="0" aria-pressed="false"><b>Veto politico forte<em data-veto-count="strong"></em></b><span>I vertici di un partito, o una componente indispensabile per formare la coalizione, hanno escluso pubblicamente l’alleanza. Manca una delibera formale dell’intero partito o dell’alleanza.</span></div><div class="difficult" data-veto-filter="difficult" role="button" tabindex="0" aria-pressed="false"><b>Difficile<em data-veto-count="difficult"></em></b><span>Precedenti politici o divergenze documentate rendono difficile un accordo. Nessun partito ha posto un veto formale.</span></div></div><div id="vetoList" class="veto-list"></div><div class="veto-note"><strong>Come leggere la scala.</strong> Un’alleanza classificata come «difficile» resta possibile. La dicitura «nessuna incompatibilità documentata» indica solo che dalle fonti esaminate non emerge un ostacolo specifico. Le posizioni dei partiti possono cambiare. L’ultima verifica complessiva risale al 6 dicembre 2026.</div>
+        <div class="veto-head"><span class="veto-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 14.6 7.8 16.2a3.2 3.2 0 0 1-4.5-4.5l3.3-3.3a3.2 3.2 0 0 1 4.5 0"/><path d="m14.6 9.4 1.6-1.6a3.2 3.2 0 0 1 4.5 4.5l-3.3 3.3a3.2 3.2 0 0 1-4.5 0"/><path d="M8 12h8"/><path d="M5 5 19 19"/></svg></span><div><h3>Chi esclude chi</h3><p>Ogni casella è una possibile alleanza tra due partiti. Selezionane una per leggere l’ostacolo e le fonti. La compatibilità politica si valuta separatamente dal numero di seggi.</p></div></div>
+        <div class="coalition-level-legend"><div class="formal" data-veto-filter="formal" role="button" tabindex="0" aria-pressed="false"><b>Veto formale<em data-veto-count="formal"></em></b><span>Una decisione ufficiale di partito esclude la coalizione o una determinata forma di collaborazione.</span></div><div class="strong" data-veto-filter="strong" role="button" tabindex="0" aria-pressed="false"><b>Veto politico forte<em data-veto-count="strong"></em></b><span>I vertici di un partito, o una componente indispensabile per formare la coalizione, hanno escluso pubblicamente l’alleanza. Manca una delibera formale dell’intero partito o dell’alleanza.</span></div><div class="difficult" data-veto-filter="difficult" role="button" tabindex="0" aria-pressed="false"><b>Difficile<em data-veto-count="difficult"></em></b><span>Precedenti politici o divergenze documentate rendono difficile un accordo. Nessun partito ha posto un veto formale.</span></div></div><div class="veto-vista"><div id="vetoGrid" class="veto-grid"></div><div id="vetoDetail" class="veto-detail" aria-live="polite"></div></div><details class="nota veto-tutte"><summary>Tutte le posizioni, con le fonti</summary><div id="vetoList" class="veto-list"></div></details><div class="veto-note"><strong>Come leggere la scala.</strong> Un’alleanza classificata come «difficile» resta possibile. La dicitura «nessuna incompatibilità documentata» indica solo che dalle fonti esaminate non emerge un ostacolo specifico. Le posizioni dei partiti possono cambiare. L’ultima verifica complessiva risale al 6 dicembre 2026.</div>
       </aside>
     </div>
   </section>
@@ -1865,10 +1964,9 @@ button.veto-level,.veto-level{letter-spacing:0!important}
 
   <div class="section-title"><div><div class="section-kicker">Sondaggi</div><h2 data-indice="Serie storica e sondaggi">Serie storica e indicatori</h2></div></div>
   <section class="grid two">
-    <div class="card">
+    <div class="card trend-card">
       <div class="cardhead">
         <div><h3>Andamento nel tempo</h3><p>Ogni punto del grafico mostra la media dei sondaggi pubblicati nei giorni precedenti, per il periodo selezionato. Tutti i sondaggi inclusi in questa media hanno lo stesso peso.</p></div>
-        <div class="controls" id="windowControls"><button data-win="7" class="active">7 giorni</button><button data-win="14">14 giorni</button><button data-win="30">30 giorni</button></div>
       </div>
       <div class="graphic-export-inline" aria-label="Esporta il grafico dell’andamento nel tempo">
         <div class="graphic-export-group" data-graphic-group="trend">
@@ -1878,7 +1976,7 @@ button.veto-level,.veto-level{letter-spacing:0!important}
           <button type="button" data-share-graphic="trend">Condividi</button>
         </div>
       </div>
-      <div class="controls" id="rangeControls" style="padding:10px 18px 0"><button data-range="180" class="active">6 mesi</button><button data-range="365">1 anno</button><button data-range="730">2 anni</button><button data-range="all">Tutto</button></div>
+      <div class="comandi"><div class="controls" id="windowControls"><span class="comando">Media su</span><button data-win="7" class="active">7 giorni</button><button data-win="14">14 giorni</button><button data-win="30">30 giorni</button></div><div class="controls" id="rangeControls"><span class="comando">Periodo</span><button data-range="180" class="active">6 mesi</button><button data-range="365">1 anno</button><button data-range="730">2 anni</button><button data-range="all">Tutto</button></div></div>
       <div id="lineChart" class="chartbox"></div>
       <div id="legend" class="legend"></div>
     </div>
@@ -3306,33 +3404,25 @@ function prepareSeatBars(id,keys,stats,hists){
   const a=rows[0],d=a?a.st.median-a.before:0;
   return seatBars[id]={rows,headline:a?`${a.label} a ${a.st.median} seggi, ${d?`${Math.abs(d)} in ${d>0?'più':'meno'} del 2025`:'come nel 2025'}`:''};
 }
-function seatChangeText(r){const d=r.st.median-r.before;return!r.before?'nessun seggio nel 2025':d?`${Math.abs(d)} in ${d>0?'più':'meno'} del 2025`:'come nel 2025'}
-// Elementi semplici, uguali per la pagina (SVG) e per il PNG (canvas)
-function layoutSeatBars(c,W,{k=1,st=W<680,inside:named=false}={}){
-  const P=[],zones=[],text=(x,y,s,o={})=>P.push({t:'text',x,y,s,size:o.size||14*k,sub:o.sub,subSize:o.subSize,subFill:o.subFill,w:o.w||400,fill:o.fill||'#b8b0a4',a:o.a||'start',serif:!!o.serif});
-  const max=Math.max(...c.rows.map(r=>Math.max(r.end,r.before)))+3,X=s=>s/max*(W-2),h=(st?42:50)*k,ink='#f4f0e8';let y=0,year=false;
+// Elementi semplici, uguali per la pagina (SVG) e per il PNG (canvas): nome, barra, seggi centrali e intervallo
+function layoutSeatBars(c,W,{k=1,st=W<680}={}){
+  const P=[],zones=[],ink='#f4f0e8',text=(x,y,s,o={})=>P.push({t:'text',x,y,s,size:o.size||14*k,w:o.w||400,fill:o.fill||'#b8b0a4',a:o.a||'start',serif:!!o.serif});
+  const max=Math.max(...c.rows.map(r=>Math.max(r.end,r.before)))+2,x0=st?0:118*k,x1=st?W-2:W-176*k,X=s=>x0+s/max*(x1-x0),h=(st?14:20)*k,rowH=(st?54:40)*k;let y=(st?0:26)*k,year=false;
+  if(!st){text(W-98*k,14*k,'Seggi',{a:'end',size:13*k,fill:'#a39b90'});text(W,14*k,'80 volte su 100',{a:'end',size:13*k,fill:'#a39b90'})}
   c.rows.forEach((r,i)=>{
-    const top=y,yy=y+(named?i?0:24:st?30:32)*k,by=yy+h,m=X(r.st.median),name=(st?17:19)*k,sub=(st?14:15)*k,change=seatChangeText(r);
-    if(!named)text(0,y+18*k,r.label,{size:name,w:600,fill:ink,sub:change,subSize:sub});
+    const top=y,yy=y+(st?28*k:(rowH-h)/2),by=yy+h,m=X(r.st.median),base=st?y+19*k:yy+h/2+5.5*k;
+    if(i&&!st)P.push({t:'line',x1:0,x2:W,y1:y,y2:y,stroke:'rgba(255,255,255,.07)',sw:k});
+    text(0,base,r.label,{size:16*k,w:600,fill:ink});
+    text(W-(st?72:98)*k,base+(st?0:2*k),String(r.st.median),{size:(st?21:24)*k,w:600,fill:ink,a:'end',serif:true});
+    text(W,base,`${r.st.low}–${r.st.high}`,{a:'end',size:14*k});
     // colore pieno, poi un punto di colore per ogni seggio
-    const s0=Math.max(1,r.full),stops=[];for(let s=s0;s<=r.end;s++)stops.push([(X(s)-X(s0))/(X(r.end+1)-X(s0)),fadeColor(r.color,r.reach[s])]);stops.push([1,fadeColor(r.color,0)]);
-    P.push({t:'bar',k:r.k,x:0,y:yy,w:X(s0)+.6,h,fill:fadeColor(r.color,r.reach[s0]>=.995?1:r.reach[s0])},{t:'bar',k:r.k,x:X(s0),y:yy,w:X(r.end+1)-X(s0),h,stops});
-    const big=(st?32:38)*k,bw=String(r.st.median).length*big*.52+(st?20:28)*k,inside=m>bw;
-    if(inside)P.push({t:'line',x1:m,x2:m,y1:yy,y2:by,stroke:'#191615',sw:2*k});
-    text(inside?(st?12:18)*k:X(r.end+1)+8*k,yy+h/2+big*.34,String(r.st.median),{size:big,w:600,fill:'#fff',serif:true});
-    if(named)text(18*k+String(r.st.median).length*big*.56+16*k,yy+h/2+7*k,r.label,{size:20*k,w:600,fill:'#fff',sub:change,subSize:15*k,subFill:'#fff'});
-    P.push({t:'line',x1:m,x2:m,y1:by+k,y2:by+7*k,stroke:ink,sw:1.5*k});
-    const lx=X(r.st.low),hx=X(r.st.high),ny=by+(st?19:22)*k,wide=!st&&m-lx>34*k&&hx-m>34*k;
-    if(wide){text(Math.max(0,lx),ny,String(r.st.low),{a:lx<12*k?'start':'middle'});text(m,ny,String(r.st.median),{a:'middle',w:600,fill:ink});text(hx,ny,String(r.st.high),{a:'middle'})}
-    else if(m<30*k)text(0,ny,`tra ${r.st.low} e ${r.st.high}`);
-    else{text(m-9*k,ny,String(r.st.low),{a:'end'});text(m+9*k,ny,String(r.st.high))}
-    const legend=!i&&wide;if(legend){text(Math.max(lx+14*k,78*k),ny+17*k,'9 volte su 10',{a:'end',size:13*k});text(m,ny+17*k,'1 su 2',{a:'middle',size:13*k,fill:ink});text(hx-14*k,ny+17*k,'1 su 10',{size:13*k})}
-    if(r.before){const b=X(r.before),tail=X(r.end+1)+4*k,nx=inside?0:tail+big*1.2;if(b-Math.max(tail,nx)>20*k)P.push({t:'line',x1:Math.max(tail,nx),x2:b,y1:yy+h/2,y2:yy+h/2,stroke:'rgba(244,240,232,.28)',sw:k});
-      P.push({t:'line',x1:b,x2:b,y1:yy-5*k,y2:by+5*k,stroke:ink,sw:2.5*k});
-      if(!year&&(named||b-18*k>r.label.length*name*.56+change.length*sub*.5+10)){year=true;text(b,yy-10*k,'2025',{a:'middle',size:13*k,w:600,fill:ink})}}
-    y=by+(legend?56:36)*k;zones.push({r,top,h:y-top});
+    const s0=Math.max(1,r.full),span=X(r.end+1)-X(s0),stops=[];for(let s=s0;s<=r.end;s++)stops.push([(X(s)-X(s0))/span,fadeColor(r.color,r.reach[s])]);stops.push([1,fadeColor(r.color,0)]);
+    P.push({t:'bar',x:x0,y:yy,w:X(s0)-x0+.6,h,fill:fadeColor(r.color,r.reach[s0]>=.995?1:r.reach[s0])},{t:'bar',x:X(s0),y:yy,w:span,h,stops});
+    P.push({t:'line',x1:m,x2:m,y1:yy,y2:by,stroke:'#191615',sw:2*k});
+    if(r.before){const b=X(r.before);P.push({t:'line',x1:b,x2:b,y1:yy-4*k,y2:by+4*k,stroke:ink,sw:2*k});if(!year&&!st){year=true;text(b,14*k,'2025',{a:'middle',size:13*k,w:600,fill:ink})}}
+    y+=rowH;zones.push({r,top,h:rowH});
   });
-  return{P,W,H:y-12*k,zones,max};
+  return{P,W,H:y+2*k,zones,max,x0,x1};
 }
 const seatA=v=>+v.toFixed(1);
 function drawSeatBars(id){
@@ -3342,14 +3432,14 @@ function drawSeatBars(id){
   let defs='',bars='',over='';g.P.forEach((p,i)=>{
     if(p.t==='bar'){if(p.stops)defs+=`<linearGradient id="sf-${id}-${i}">${p.stops.map(([o,f])=>`<stop offset="${+o.toFixed(4)}" stop-color="${f}"/>`).join('')}</linearGradient>`;bars+=`<rect x="${seatA(p.x)}" y="${seatA(p.y)}" width="${seatA(p.w)}" height="${seatA(p.h)}" fill="${p.stops?`url(#sf-${id}-${i})`:p.fill}"/>`}
     else if(p.t==='line')over+=`<line x1="${seatA(p.x1)}" x2="${seatA(p.x2)}" y1="${seatA(p.y1)}" y2="${seatA(p.y2)}" stroke="${p.stroke}" stroke-width="${p.sw}"/>`;
-    else over+=`<text x="${seatA(p.x)}" y="${seatA(p.y)}" font-size="${p.size}" font-weight="${p.w}" fill="${p.fill}" text-anchor="${p.a}"${p.serif?' class="serif"':''}>${esc(p.s)}${p.sub?`<tspan dx="10" font-size="${p.subSize}" font-weight="400" fill="#b8b0a4">${esc(p.sub)}</tspan>`:''}</text>`});
+    else over+=`<text x="${seatA(p.x)}" y="${seatA(p.y)}" font-size="${p.size}" font-weight="${p.w}" fill="${p.fill}" text-anchor="${p.a}"${p.serif?' class="serif"':''}>${esc(p.s)}</text>`});
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(label)}"><defs>${defs}</defs><g class="piene">${bars}</g>${over}</svg>`;
   // la prima volta che il grafico entra nello schermo le barre si allungano da sinistra
   if(!el.dataset.visto&&window.IntersectionObserver&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!/social_card_build/.test(location.search)){
     el.dataset.visto='1';el.classList.add('attesa');const io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;io.disconnect();el.classList.remove('attesa')},{rootMargin:'0px 0px -20% 0px'});io.observe(el);
   }
 }
-const SEAT_BARS_HELP='<span class="largo">Più il colore è acceso, più spesso il partito arriva fin lì nelle 50.000 simulazioni. Il taglio nella barra segna il risultato centrale, la linea bianca i seggi del 2025.</span><span class="stretto">Più il colore è acceso, più spesso il partito arriva fin lì. Il taglio è il risultato centrale, la linea bianca il 2025. Dei due numeri sotto, il primo è raggiunto 9 volte su 10, il secondo 1 su 10.</span>';
+const SEAT_BARS_HELP='Più il colore è acceso, più spesso il partito arriva fin lì nelle 50.000 simulazioni. Il taglio scuro è il risultato centrale, la linea bianca il 2025.';
 function seatDistributionChart(id,keys,stats,hists){
   const c=prepareSeatBars(id,keys,stats,hists),names=a=>{const l=a.map(k=>esc(partyByKey(k).label));return l.length>1?`${l.slice(0,-1).join(', ')} e ${l.at(-1)}`:l[0]||''},times=p=>`${in100(p)} volte su 100`;
   const out=keys.filter(k=>k!=='ssw'&&!c.rows.some(r=>r.k===k)).sort((a,b)=>stats[b].entry-stats[a].entry),near=out.filter(k=>stats[k].entry>=.01),rare=out.filter(k=>stats[k].entry<.01),foot=[];
@@ -3366,11 +3456,11 @@ async function buildSeatBarsCanvas(ratio){
   const c=seatBars.oggi;if(!c?.rows.length)throw new Error('Le simulazioni non sono ancora pronte');await Promise.all(['600 44px Newsreader','400 14px "Source Sans 3"','600 19px "Source Sans 3"'].map(f=>document.fonts.load(f))).catch(()=>{});
   const L=exportLayout(ratio),cv=document.createElement('canvas');cv.width=L.width;cv.height=L.height;const x=cv.getContext('2d');x.fillStyle='#191615';x.fillRect(0,0,L.width,L.height);
   drawExportHeader(x,L.width,c.headline,'Più il colore è acceso, più spesso il partito arriva fin lì nelle simulazioni. La linea bianca segna il 2025.',L.compact);drawExportFooter(x,L.width,L.height,L.compact);
-  const bw=L.width-2*L.side,y0=L.headerBottom+(L.compact?6:18),bh=L.footerTop-y0-(L.compact?4:14);let k=2.4,g;do{k-=.02;g=layoutSeatBars(c,bw,{k,st:false,inside:L.compact})}while(g.H>bh&&k>.4);
+  const bw=L.width-2*L.side,y0=L.headerBottom+(L.compact?6:18),bh=L.footerTop-y0-(L.compact?4:14);let k=2.4,g;do{k-=.02;g=layoutSeatBars(c,bw,{k,st:false})}while(g.H>bh&&k>.4);
   x.setTransform(1,0,0,1,L.side,y0+Math.max(0,(bh-g.H)/2));
   for(const p of g.P){if(p.t==='bar'){if(p.stops){const q=x.createLinearGradient(p.x,0,p.x+p.w,0);p.stops.forEach(([o,f])=>q.addColorStop(Math.min(1,o),f));x.fillStyle=q}else x.fillStyle=p.fill;x.fillRect(p.x,p.y,p.w,p.h)}
     else if(p.t==='line'){x.strokeStyle=p.stroke;x.lineWidth=p.sw;x.beginPath();x.moveTo(p.x1,p.y1);x.lineTo(p.x2,p.y2);x.stroke()}
-    else{const font=(w,s)=>`${w} ${s}px ${p.serif?'Newsreader, Georgia, serif':'"Source Sans 3", system-ui, sans-serif'}`;x.font=font(p.w,p.size);x.textAlign=p.a==='middle'?'center':p.a==='end'?'right':'left';x.fillStyle=p.fill;x.fillText(p.s,p.x,p.y);if(p.sub){const w=x.measureText(p.s).width;x.font=font(400,p.subSize);x.fillStyle=p.subFill||'#b8b0a4';x.fillText(p.sub,p.x+w+10*k,p.y)}}}
+    else{const font=(w,s)=>`${w} ${s}px ${p.serif?'Newsreader, Georgia, serif':'"Source Sans 3", system-ui, sans-serif'}`;x.font=font(p.w,p.size);x.textAlign=p.a==='middle'?'center':p.a==='end'?'right':'left';x.fillStyle=p.fill;x.fillText(p.s,p.x,p.y);}}
   x.setTransform(1,0,0,1,0,0);x.textAlign='left';return cv;
 }
 // Con il mouse, o toccando la barra, si legge la probabilità di arrivare a quel numero di seggi
@@ -3378,7 +3468,7 @@ function hideSeatTip(){const tip=document.getElementById('tooltip');if(tip?.data
 function showSeatTip(ev){
   const el=ev.target.closest?.('.barre[data-bars]'),tip=document.getElementById('tooltip'),g=el&&seatBars[el.dataset.bars]?.g;if(!g||!tip){hideSeatTip();return}
   const box=el.getBoundingClientRect(),y=ev.clientY-box.top,z=g.zones.find(z=>y>=z.top&&y<z.top+z.h);if(!z){hideSeatTip();return}
-  const r=z.r,s=Math.max(1,Math.min(Math.round(g.max),Math.round((ev.clientX-box.left)/(g.W-2)*g.max))),line=(a,b)=>`<div class="line"><span>${a}</span><strong>${b}</strong></div>`;
+  const r=z.r,s=Math.max(1,Math.min(Math.round(g.max),Math.round((ev.clientX-box.left-g.x0)/(g.x1-g.x0)*g.max))),line=(a,b)=>`<div class="line"><span>${a}</span><strong>${b}</strong></div>`;
   tip.dataset.barre='1';tip.innerHTML=`<div class="date">${esc(r.label)}</div>${line(`Almeno ${seatCountText(s)}`,`${in100(r.reach[s]||0)} volte su 100`)}${line('80 simulazioni su 100',`${r.st.low}–${r.st.high}`)}${line('Seggi nel 2025',r.before)}`;
   tip.style.display='block';tip.style.left=Math.max(8,Math.min(innerWidth-258,ev.clientX+16))+'px';tip.style.top=Math.max(8,Math.min(innerHeight-130,ev.clientY+16))+'px';
 }
@@ -3755,7 +3845,7 @@ function initMobileNowcastSticky(){
 function renderParliament(){
   const raw=projectSeats(),el=document.getElementById('parliament'),strip=document.getElementById('seatStrip');if(!raw){el.innerHTML='<div class="empty">Dati insufficienti</div>';return}
   const pr=mcDisplayProjection(raw),ranked=Object.entries(pr.seats).map(([key,seats])=>({p:partyByKey(key),seats})).sort((a,b)=>b.seats-a.seats),top=ranked[0];
-  document.getElementById('projectionTitle').textContent=`${top.p.label} a ${top.seats} seggi${pr.mc?' nello scenario rappresentativo':pr.manual?' nello scenario manuale':''}`;
+  const groups=ranked.filter(r=>r.seats>0&&r.p.key!=='ssw').length;document.getElementById('projectionTitle').textContent=`${['','Un gruppo','Due gruppi','Tre gruppi','Quattro gruppi','Cinque gruppi','Sei gruppi','Sette gruppi','Otto gruppi'][groups]||groups+' gruppi'} al Bundestag, ${top.p.label} in testa${pr.manual&&!pr.mc?' nello scenario manuale':''}`;
   updateMobileNowcastSticky(pr);
   document.getElementById('projectionSubtitle').textContent=pr.mc?`Il modello ha simulato 50.000 possibili risultati usando i sondaggi di ${raw.avg.count} istituti disponibili al ${fmtDate(raw.avg.date)}. Per disegnare il Bundestag ha scelto la simulazione che, partito per partito, si avvicina di più ai valori centrali dei seggi.`:pr.manual?`Scenario manuale, con i sondaggi di ${raw.avg.count} istituti disponibili al ${fmtDate(raw.avg.date)}.`:`Proiezione basata sulla media dei sondaggi di ${raw.avg.count} istituti disponibili al ${fmtDate(raw.avg.date)}. Le simulazioni sono in corso.`;
   document.getElementById('projInstitutes').textContent=raw.avg.count;document.getElementById('projExcluded').textContent=pct(raw.excludedShare);
@@ -3765,10 +3855,21 @@ function renderParliament(){
   renderExceptions(raw);renderCoalition(pr);
 }
 function renderExceptions(pr){const el=document.getElementById('exceptions'),below=PARTIES.filter(p=>p.key!=='other'&&Number.isFinite(pr.avg[p.key])&&pr.avg[p.key]<5).map(p=>({...p,val:pr.avg[p.key]}));const csuShare=(Number(pr.avg.union)||0)*CSU_UNION_SHARE;if(Number.isFinite(pr.avg.union)&&csuShare<5)below.unshift({key:'union',label:'CSU',color:DISTRICT_PARTIES.csu.color,val:csuShare,csu:true});if(!below.length){el.innerHTML='<div class="empty-small">Nessun partito rilevato al di sotto del 5%.</div>';return}const directCounts={},exceptionMap=districtState.deterministicProjected?.length?districtState.deterministicProjected:districtState.projected;let csuDirect=0;if(districtState.ready)for(const d of exceptionMap){const mk=DISTRICT_PARTIES[d.winner]?.model;if(mk)directCounts[mk]=(directCounts[mk]||0)+1;if(d.winner==='csu')csuDirect++}el.innerHTML=below.map(p=>{const n=p.csu?(districtState.ready?csuDirect:undefined):directCounts[p.key],auto=p.csu?(districtState.ready&&csuDirect>=3):state.autoDirectExceptions.has(p.key),manual=state.directExceptions.has(p.key);let hint='';if(Number.isFinite(n))hint=auto?`<span class="auto-exception-label">Primo in ${n} collegi, ammesso al riparto</span>`:`<span style="color:#86837e;font-size:12px;margin-left:5px">Primo in ${n} ${n===1?'collegio':'collegi'} sulla mappa</span>`;return`<div class="exception-row ${auto?'auto-exception':''}"><div class="exception-party"><span class="party-dot" style="--c:${p.color}"></span>${p.label} <span style="color:#86837e;font-size:12.5px">${pct(p.val)}</span>${hint}</div><label class="switch" title="${auto?'Con la media attuale dei sondaggi il partito arriva primo in almeno tre collegi. Il modello verifica di nuovo questa condizione in ogni simulazione.':'Simula un primo posto del partito in almeno tre collegi'}"><input type="checkbox" data-exception="${p.key}" ${(auto||manual)?'checked':''} ${auto?'disabled':''}><span class="slider"></span></label></div>`}).join('');el.querySelectorAll('input[data-exception]:not(:disabled)').forEach(i=>i.addEventListener('change',()=>{i.checked?state.directExceptions.add(i.dataset.exception):state.directExceptions.delete(i.dataset.exception);renderParliament();if(districtState.ready)updateConstituencyProjection()}))}
+let vetoPick='afd|union';
+const VETO_ORDER=['afd','union','spd','gruene','linke','bsw','fdp'],vetoKey=(a,b)=>[a,b].sort().join('|');
+function renderVetoGrid(card){
+  const grid=document.getElementById('vetoGrid'),detail=document.getElementById('vetoDetail');if(!grid||!detail)return;
+  const by=Object.fromEntries(COALITION_RELATIONS.map(v=>[vetoKey(v.a,v.b),v])),name=k=>`<span class="party-dot" style="--c:${partyByKey(k).color}"></span>${esc(partyByKey(k).label)}`,word={formal:'Formale',strong:'Politico',difficult:'Difficile'},sign={formal:'×',strong:'×',difficult:'~'};
+  const cols=VETO_ORDER.slice(0,-1),rows=VETO_ORDER.slice(1);
+  grid.innerHTML=`<table><thead><tr><td></td>${cols.map(k=>`<th scope="col">${esc(partyByKey(k).label)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr><th scope="row">${name(r)}</th>${cols.map((c,j)=>{if(j>i)return'<td></td>';const id=vetoKey(r,c),v=by[id];return v?`<td><button type="button" class="${v.level}" data-veto-cella="${id}" aria-pressed="${id===vetoPick}" aria-label="${esc(`${partyByKey(c).label} e ${partyByKey(r).label}: ${POLITICAL_LEVELS[v.level].label}`)}"><b aria-hidden="true">${sign[v.level]}</b><span>${word[v.level]}</span></button></td>`:`<td><i title="${esc(`${partyByKey(c).label} e ${partyByKey(r).label}: nessuna incompatibilità documentata`)}"></i></td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+  const show=()=>{detail.innerHTML=by[vetoPick]?card(by[vetoPick]):'';detail.querySelector('details')?.setAttribute('open','');grid.querySelectorAll('[data-veto-cella]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vetoCella===vetoPick))};
+  grid.onclick=ev=>{const b=ev.target.closest('[data-veto-cella]');if(b){vetoPick=b.dataset.vetoCella;show()}};show();queueMicrotask(applyVetoFilter);
+}
 function renderVetoList(){
   const el=document.getElementById('vetoList');if(!el)return;
   const sorted=[...COALITION_RELATIONS].sort((a,b)=>POLITICAL_LEVELS[b.level].rank-POLITICAL_LEVELS[a.level].rank||partyByKey(a.a).label.localeCompare(partyByKey(b.a).label,'it'));
-  el.innerHTML=sorted.map(v=>{const a=partyByKey(v.a),b=partyByKey(v.b),meta=POLITICAL_LEVELS[v.level],sources=(v.sources||[]).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>${x.date?` (${esc(x.date)})`:''}`).join(', '),sourceWord=(v.sources||[]).length===1?'Fonte':'Fonti';return `<div class="veto-item ${meta.className}" data-level="${v.level}"><div class="veto-pair"><span class="party-dot" style="--c:${a.color}"></span>${esc(a.label)} <span class="veto-arrow">×</span> <span class="party-dot" style="--c:${b.color}"></span>${esc(b.label)} <button type="button" class="veto-level ${meta.className}" data-veto-filter="${v.level}">${esc(meta.label)}</button></div><div class="veto-desc"><strong>${esc(v.title)}.</strong> ${esc(v.desc)}</div><details class="veto-fonti"${matchMedia('(max-width:720px)').matches?'':' open'}><summary>${sourceWord} (${(v.sources||[]).length})</summary><div class="relation-source">${sourceWord}: ${sources}. <span class="checked">Ultima verifica il ${esc(v.checked)}.</span></div></details></div>`}).join('');
+  const card=v=>{const a=partyByKey(v.a),b=partyByKey(v.b),meta=POLITICAL_LEVELS[v.level],sources=(v.sources||[]).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>${x.date?` (${esc(x.date)})`:''}`).join(', '),sourceWord=(v.sources||[]).length===1?'Fonte':'Fonti';return `<div class="veto-item ${meta.className}" data-level="${v.level}"><div class="veto-pair"><span class="party-dot" style="--c:${a.color}"></span>${esc(a.label)} <span class="veto-arrow">×</span> <span class="party-dot" style="--c:${b.color}"></span>${esc(b.label)} <button type="button" class="veto-level ${meta.className}" data-veto-filter="${v.level}">${esc(meta.label)}</button></div><div class="veto-desc"><strong>${esc(v.title)}.</strong> ${esc(v.desc)}</div><details class="veto-fonti"${matchMedia('(max-width:720px)').matches?'':' open'}><summary>${sourceWord} (${(v.sources||[]).length})</summary><div class="relation-source">${sourceWord}: ${sources}. <span class="checked">Ultima verifica il ${esc(v.checked)}.</span></div></details></div>`};
+  el.innerHTML=sorted.map(card).join('');renderVetoGrid(card);
 }
 function minimalWinningCoalitions(pr,keys){
   const out=[],n=keys.length;
@@ -3809,7 +3910,7 @@ function renderCoalition(pr){
 
   const allWins=minimalWinningCoalitions(pr,keys),free=allWins.filter(w=>w.politicalLevel!=='formal'&&w.politicalLevel!=='strong'),kc=document.getElementById('kpiCount'),km=document.getElementById('kpiCountMeta');
   if(kc)kc.textContent=allWins.length?`${free.length} su ${allWins.length}`:'0';
-  if(km)km.innerHTML=(free.length?esc(free[0].keys.map(k=>partyByKey(k).label).join(' + '))+'. ':'')+'<a href="#simulatore">Tutte le coalizioni da 316 seggi</a>';
+  if(km)km.innerHTML=(free.length?esc(free[0].keys.map(k=>partyByKey(k).label).join(' + '))+'. ':'')+'<a href="#simulatore">Vedi le coalizioni da 316 seggi</a>';
   const opts=document.getElementById('coalitionOptions'),wins=allWins.slice(0,10),selKey=[...state.coalition].sort().join();
   opts.innerHTML=wins.length?wins.map((w,idx)=>{const meta=POLITICAL_LEVELS[w.politicalLevel],tagClass=w.politicalLevel==='formal'?'veto':w.politicalLevel==='strong'?'strong':w.politicalLevel==='difficult'?'difficult':'open';const on=[...w.keys].sort().join()===selKey;return `<div class="coal-option${on?' is-on':''}" role="button" tabindex="0" aria-pressed="${on}" data-combo="${w.keys.join(',')}"><div class="coal-option-parties">${w.keys.map(k=>{const p=partyByKey(k);return `<span class="coal-option-party"><i style="--c:${p.color}"></i>${esc(p.label)}</span>`}).join('<span class="veto-arrow">+</span>')}</div><span class="coal-option-seats">${w.seats}</span><span class="coal-option-tag ${tagClass}">${esc(meta.label)}</span></div>`}).join(''):'<div class="coal-empty">Nessuna combinazione raggiunge 316 seggi con i partiti proiettati.</div>';
   opts.querySelectorAll('[data-combo]').forEach(row=>row.addEventListener('click',()=>{state.coalition=new Set(row.dataset.combo.split(',').filter(Boolean));renderCoalition(pr);row.scrollIntoView({behavior:'smooth',block:'nearest'})}));
@@ -4376,11 +4477,21 @@ function buildPageIndex(){
   const items=heads.map((h,i)=>{const box=h.closest('.section-title')||h.closest('.ai-section-break');if(!box.id)box.id='sezione-'+(i+1);return{id:box.id,label:h.dataset.indice||h.textContent.trim(),title:h.textContent.trim()}});
   if(items.length<3){nav.hidden=true;return}
   nav.innerHTML=`<div class="page-index-h">In questa pagina</div><ol style="--rows:${Math.ceil(items.length/2)}">${items.map((x,i)=>`<li><a href="#${x.id}" title="${esc(x.title)}"><span class="n">${i+1}</span><span class="t">${esc(x.label)}</span></a></li>`).join('')}</ol>`;
+  const fisso=document.getElementById('indiceFisso');if(fisso)fisso.append(nav.querySelector('ol').cloneNode(true));
+}
+// segna nell'indice la sezione che si sta leggendo
+function initIndexSpy(){
+  const bars=['pageIndex','indiceFisso'].map(i=>document.getElementById(i)).filter(b=>b?.querySelector('a'));if(!bars.length)return;
+  const links=[...bars[0].querySelectorAll('a')];let busy=false,cur=null;
+  const mark=()=>{busy=false;let on=null;for(const a of links){const t=document.getElementById(a.hash.slice(1));if(t&&t.getBoundingClientRect().top<=innerHeight*.3)on=a.hash}
+    if(on===cur)return;cur=on;for(const bar of bars)for(const a of bar.querySelectorAll('a')){if(a.hash!==on){a.removeAttribute('aria-current');continue}a.setAttribute('aria-current','true');const box=bar.id==='indiceFisso'?bar:bar.querySelector('ol');if(box.scrollWidth>box.clientWidth)box.scrollLeft+=a.getBoundingClientRect().left-box.getBoundingClientRect().left-24}};
+  const ask=()=>{if(!busy){busy=true;requestAnimationFrame(mark)}};addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask,{passive:true});mark();
 }
 let vetoFilter=null;
 function applyVetoFilter(){
   document.querySelectorAll('#vetoList .veto-item').forEach(it=>{it.hidden=!!vetoFilter&&it.dataset.level!==vetoFilter});
   document.querySelectorAll('.coalition-level-legend [data-veto-filter]').forEach(b=>{const on=b.dataset.vetoFilter===vetoFilter;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false')});
+  document.querySelectorAll('#vetoGrid button').forEach(b=>b.classList.toggle('spento',!!vetoFilter&&!b.classList.contains(vetoFilter)));
   const leg=document.querySelector('.coalition-level-legend');if(leg)leg.classList.toggle('filtering',!!vetoFilter);
   const counts={};COALITION_RELATIONS.forEach(v=>{counts[v.level]=(counts[v.level]||0)+1});
   document.querySelectorAll('[data-veto-count]').forEach(e=>{e.textContent=` ${counts[e.dataset.vetoCount]||0}`});
@@ -4407,7 +4518,7 @@ function initInteractivePills(){
   // le liste si ridisegnano quando arrivano dati nuovi: filtri e indice si riapplicano
   const vl=document.getElementById('vetoList');if(vl)new MutationObserver(applyVetoFilter).observe(vl,{childList:true});
   const pa=document.getElementById('parliament');if(pa)new MutationObserver(applySeatFocus).observe(pa,{childList:true});
-  buildPageIndex();applyVetoFilter();
+  buildPageIndex();initIndexSpy();applyVetoFilter();
   document.getElementById('closeDistricts')?.addEventListener('click',ev=>{const b=ev.target.closest('[data-district]');if(!b)return;selectDistrict(b.dataset.district);if(innerWidth<=920)document.querySelector('.germany-map-wrap')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
   document.getElementById('mobilePollsMore')?.addEventListener('click',ev=>{document.getElementById('mobilePolls')?.classList.add('tutti');ev.currentTarget.remove()});
 }
