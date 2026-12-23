@@ -1,14 +1,18 @@
-name: Update model social cards
+name: Update polls and social cards
 
 on:
   workflow_dispatch:
   schedule:
+    # Orari previsti (6:17 e 18:17 in Italia d'inverno).
     - cron: "17 5,17 * * *"
+    # Riserva: GitHub può ritardare di ore, quindi ogni ora si controlla se lo scarico dovuto è stato fatto.
+    - cron: "47 * * * *"
   push:
     branches: [main]
     paths:
       - index.html
       - scripts/generate-social-cards.mjs
+      - scripts/scarica-sondaggi.mjs
       - .github/workflows/update-social-cards.yml
 
 permissions:
@@ -16,20 +20,45 @@ permissions:
 
 concurrency:
   group: model-social-cards
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  generate:
+  check:
     # The bot commit also changes index.html. Skip that follow-up push so the
     # workflow does not immediately run a second time on its own output.
     if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[social-card]') }}
     runs-on: ubuntu-24.04
+    outputs:
+      run: ${{ steps.due.outputs.run }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Is the poll download due?
+        id: due
+        run: node scripts/scarico-dovuto.mjs
+
+  generate:
+    needs: check
+    if: ${{ needs.check.outputs.run == 'true' }}
+    runs-on: ubuntu-24.04
+    steps:
+      # La punta del ramo, non il commit che ha avviato il workflow: può essere passato del tempo.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+
+      # Unico punto in cui si legge il foglio Google: i visitatori leggono data/sondaggi.json.
+      # Se lo scarico fallisce resta il file precedente; il workflow prosegue e fallisce alla fine.
+      - name: Download polls from the source sheet
+        id: polls
+        continue-on-error: true
+        run: node scripts/scarica-sondaggi.mjs
 
       - name: Install Playwright
         run: |
@@ -45,14 +74,21 @@ jobs:
       - name: Generate cards from the model
         run: node scripts/generate-social-cards.mjs
 
-      - name: Commit changed social cards
+      - name: Commit polls and social cards
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html social-card-bundestag-v2.png social-card-bundestag-instagram-v2.png share-*.html
+          git add data/sondaggi.json index.html social-card-bundestag-v2.png social-card-bundestag-instagram-v2.png share-*.html
           if git diff --cached --quiet; then
-            echo "Social cards already current"
+            echo "Polls and social cards already current"
             exit 0
           fi
-          git commit -m "chore: refresh model-generated social cards [social-card]"
-          git push
+          git commit -m "chore: refresh polls and social cards [social-card]"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+
+      - name: Report a failed poll download
+        if: ${{ steps.polls.outcome == 'failure' }}
+        run: |
+          echo "::error title=Sondaggi non aggiornati::Il foglio Google non è stato scaricato o i dati non erano plausibili. Sul sito restano i sondaggi precedenti."
+          exit 1

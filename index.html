@@ -1755,7 +1755,7 @@ body::before{width:min(560px,42vw)!important;aspect-ratio:5/3}
       <div>
         <div class="eyebrow"><span class="flag-dot"><i></i><i></i><i></i></span> Daniele Angrisani · Sondaggi e proiezioni</div>
         <h1>Elezioni federali tedesche</h1>
-        <div class="subtitle">Se si votasse oggi, come si distribuirebbero i <strong>630 seggi del Bundestag</strong>, il Parlamento federale tedesco? Il modello usa i sondaggi raccolti da <strong>Wahlen in Deutschland</strong> e controlla se ci sono nuovi dati a ogni apertura della pagina.</div>
+        <div class="subtitle">Se si votasse oggi, come si distribuirebbero i <strong>630 seggi del Bundestag</strong>, il Parlamento federale tedesco? Il modello usa i sondaggi raccolti da <strong>Wahlen in Deutschland</strong> e si aggiorna ogni giorno in automatico.</div>
       </div>
       <div class="actions">
         <button id="refreshBtn" class="primary">↻ Aggiorna dati</button>
@@ -2091,26 +2091,18 @@ body::before{width:min(560px,42vw)!important;aspect-ratio:5/3}
 </div>
 <div id="tooltip" class="tooltip"></div>
 <script>
-const SHEET_ID='1aT2f8yc8p9-XjOqFCTQ1nDeP5GEORu9QZDOtUwF8smI';
-const GID='2003908598';
-const CSV_EXPORT_URLS=[
-  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${GID}`,
-  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${GID}&headers=1&range=A9:Z`,
-  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${GID}&headers=1&range=A8:Z`,
-  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${GID}&headers=1&range=A10:Z`
-];
+// La pagina non contatta mai il foglio Google: GitHub lo scarica ogni giorno (scripts/scarica-sondaggi.mjs)
+// e salva i sondaggi in questo file, uguale per tutti i visitatori.
+const POLLS_URL='./data/sondaggi.json';
 const APP_VERSION='22.4.5';
 const SHARE_CARD_VERSION='20260827v22_4_final';
 // La chiave cambia quando cambia la lettura del foglio: i sondaggi salvati nel browser con la lettura
 // precedente (colonne dei partiti sbagliate prima del 2025) non vanno riusati.
 const CACHE_KEY='de_poll_dashboard_v22_6_colonne';
 try{localStorage.removeItem('de_poll_dashboard_v21_3_editorial')}catch(e){}
-// Il foglio viene letto a ogni apertura; a pagina aperta, circa ogni ora e quando si torna sulla scheda.
-const POLL_REFRESH_BASE_MS=60*60*1000;
-const POLL_REFRESH_JITTER_MS=5*60*1000;
-const POLL_REFRESH_RETRY_MS=10*60*1000;
-const POLL_REFRESH_RETURN_MS=10*60*1000;
-let pollRefreshTimer=null,pollRefreshInFlight=false;
+// Una scheda rimasta aperta rilegge il file pubblicato quando ci si torna dopo almeno sei ore.
+const POLLS_RETURN_MS=6*60*60*1000;
+let pollsLoadedAt=0,pollsLoading=false;
 const DAILY_SNAPSHOT_KEY='de_poll_dashboard_daily_snapshot_v21';
 const CACHE_MS=24*60*60*1000;
 const DAY=86400000;
@@ -2188,11 +2180,11 @@ const DISTRICT_PARTIES={
   bsw:{label:'BSW',model:'bsw',color:'#792350'},fdp:{label:'FDP',model:'fdp',color:'#ffcc00'},
   fw:{label:'FW',model:'fw',color:'#f39200'},other:{label:'Altri',model:'other',color:'#9a9a96'}
 };
-const districtState={ready:false,loading:false,loadedOnce:false,geo:null,base:null,projected:[],deterministicProjected:[],mode:'winner',selected:null,source:null,pathCache:null,qa:null,partyFilters:new Set(),territorialCalibration:null,scenarioMode:'deterministic',validation:null,nextPollCheckAt:null,residualShadowCache:null,residualFullShadow:null,residualFullShadowRunning:false,residualFullShadowProgress:0,residualFullShadowFingerprint:null,reliabilityShadow:null,reliabilityShadowRunning:false,reliabilityShadowProgress:0,reliabilityShadowFingerprint:null};
+const districtState={ready:false,loading:false,loadedOnce:false,geo:null,base:null,projected:[],deterministicProjected:[],mode:'winner',selected:null,source:null,pathCache:null,qa:null,partyFilters:new Set(),territorialCalibration:null,scenarioMode:'deterministic',validation:null,residualShadowCache:null,residualFullShadow:null,residualFullShadowRunning:false,residualFullShadowProgress:0,residualFullShadowFingerprint:null,reliabilityShadow:null,reliabilityShadowRunning:false,reliabilityShadowProgress:0,reliabilityShadowFingerprint:null};
 const mapZoomState={base:{x:0,y:0,w:640,h:760},view:{x:0,y:0,w:640,h:760},maxZoom:14,panning:false,pointerId:null,startX:0,startY:0,startView:null,moved:false,suppressClickUntil:0};
 
 const SEAT_ORDER=['linke','gruene','spd','ssw','union','fdp','fw','bsw','afd'];
-let state={polls:[],window:7,range:180,visible:new Set(),fetchedAt:null,modelUpdatedAt:null,lastSnapshotAt:null,directExceptions:new Set(),autoDirectExceptions:new Set(),coalition:new Set(),lastProjection:null,monteCarlo:null,mcRunning:false,mcFingerprint:null,mcToken:0,mcProgress:0,mcLoadedFromCache:false,forecast:null,forecastRunning:false,forecastProgress:0,forecastToken:0,forecastFingerprint:null,forecastHorizon:12,forecastCalibration:null,errorStructure:null,mcCachePersisted:null,forecastCachePersisted:null,validation:null,nextPollCheckAt:null,residualShadowCache:null,residualFullShadow:null,residualFullShadowRunning:false,residualFullShadowProgress:0,residualFullShadowFingerprint:null};
+let state={polls:[],window:7,range:180,visible:new Set(),fetchedAt:null,modelUpdatedAt:null,lastSnapshotAt:null,directExceptions:new Set(),autoDirectExceptions:new Set(),coalition:new Set(),lastProjection:null,monteCarlo:null,mcRunning:false,mcFingerprint:null,mcToken:0,mcProgress:0,mcLoadedFromCache:false,forecast:null,forecastRunning:false,forecastProgress:0,forecastToken:0,forecastFingerprint:null,forecastHorizon:12,forecastCalibration:null,errorStructure:null,mcCachePersisted:null,forecastCachePersisted:null,validation:null,residualShadowCache:null,residualFullShadow:null,residualFullShadowRunning:false,residualFullShadowProgress:0,residualFullShadowFingerprint:null};
 
 /* Political coalition relations, checked 25 Aug 2026. They never alter seat arithmetic. */
 const POLITICAL_LEVELS={
@@ -2337,53 +2329,21 @@ function normalizeResponse(resp){
   for(const p of polls){const sig=[dayKey(p.date),p.institute.toLowerCase(),...PARTIES.map(x=>Number.isFinite(p[x.key])?p[x.key]:'')].join('|');if(seen.has(sig))continue;seen.add(sig);dedup.push(p)}
   if(!dedup.length)throw new Error('Nessun sondaggio riconosciuto nel foglio.');return dedup;
 }
-function normalizeCsvText(text){
-  const rows=parseDelimited(String(text||'').replace(/^\uFEFF/,''),',').filter(r=>r.some(c=>String(c||'').trim()!==''));
-  if(rows.length<2)throw new Error('Esportazione CSV vuota o non riconosciuta.');
-  const header=rows[0].map(v=>String(v||'').trim());
-  const body=rows.slice(1).map(r=>({c:header.map((_,i)=>{const raw=String(r[i]??'').trim();return {v:raw,f:raw}})}));
-  return normalizeResponse({status:'ok',table:{cols:header.map(h=>({label:h,id:h})),rows:body}});
-}
 function serializePolls(polls){return polls.map(p=>({...p,date:p.date.toISOString()}))}
 function deserializePolls(polls){return polls.map(p=>({...p,date:new Date(p.date)})).filter(p=>!isNaN(p.date))}
 function sameLocalDay(a,b=new Date()){a=new Date(a);b=new Date(b);return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate()}
-function loadGVizRange(range){
-  return new Promise((resolve,reject)=>{
-    const cb='__gviz_'+Date.now()+'_'+Math.random().toString(36).slice(2),script=document.createElement('script');let done=false;
-    const cleanup=()=>{try{delete window[cb]}catch{};script.remove()};
-    const timer=setTimeout(()=>{if(!done){done=true;cleanup();reject(new Error('Il collegamento a Google Sheets ha superato il tempo massimo di attesa.'))}},15000);
-    window[cb]=(resp)=>{if(done)return;done=true;clearTimeout(timer);try{const polls=normalizeResponse(resp);cleanup();resolve(polls)}catch(e){cleanup();reject(e)}};
-    const tqx=encodeURIComponent(`out:json;responseHandler:${cb}`);
-    script.src=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?gid=${GID}&headers=1&range=${encodeURIComponent(range)}&tqx=${tqx}&_=${Date.now()}`;
-    script.onerror=()=>{if(!done){done=true;clearTimeout(timer);cleanup();reject(new Error('Impossibile raggiungere il foglio sorgente. Verifica che sia pubblico o accessibile senza login.'))}};
-    document.head.appendChild(script);
-  });
+// File scritto da scripts/scarica-sondaggi.mjs: una riga per sondaggio, date civili senza fuso orario.
+function parsePublishedPolls(obj){
+  const cols=obj?.columns,rows=obj?.rows,checkedAt=new Date(obj?.checkedAt||NaN);
+  if(obj?.version!==1||!Array.isArray(cols)||!Array.isArray(rows)||!rows.length||isNaN(checkedAt))throw new Error('Archivio dei sondaggi non valido.');
+  const polls=rows.map(r=>{const p=Object.fromEntries(cols.map((k,i)=>[k,r[i]])),[y,m,d]=String(p.date).split('-').map(Number);p.date=new Date(y,m-1,d);return p}).filter(p=>!isNaN(p.date));
+  return {polls,checkedAt};
 }
-async function loadCsv(){let lastErr=null;for(const url of CSV_EXPORT_URLS){try{return normalizeCsvText(await fetchWithTimeout(url,15000))}catch(e){lastErr=e}}throw lastErr||new Error("Impossibile leggere l'esportazione CSV del foglio.")}
-async function loadGViz(){
-  const ranges=['A9:Z','A8:Z','A10:Z'];let lastErr=null;
-  for(const range of ranges){try{return await loadGVizRange(range)}catch(e){lastErr=e}}
-  try{return await loadCsv()}catch(e){throw lastErr||e||new Error('Impossibile leggere il foglio sorgente.')}
-}
-function randomPollRefreshJitter(){return Math.floor(Math.random()*(POLL_REFRESH_JITTER_MS+1))}
-function nextPollRefreshTimestamp(from=Date.now()){return Number(from)+POLL_REFRESH_BASE_MS+randomPollRefreshJitter()}
-function fmtNextPollCheck(ts){if(!Number.isFinite(Number(ts)))return '—';return fmtAlle(new Date(Number(ts)))}
-function persistPollSchedule(nextCheckAt){
-  try{
-    const raw=safeStorageGet(CACHE_KEY);if(!raw)return false;const obj=JSON.parse(raw);if(!obj?.polls?.length)return false;
-    obj.nextCheckAt=Number(nextCheckAt);return safeStorageSet(CACHE_KEY,JSON.stringify(obj));
-  }catch(e){console.warn('Impossibile salvare la pianificazione del controllo sondaggi:',e);return false}
-}
-function schedulePollRefresh(targetTs=null){
-  clearTimeout(pollRefreshTimer);pollRefreshTimer=null;if(!state.polls.length)return;
-  const now=Date.now();let target=Number(targetTs||state.nextPollCheckAt);
-  if(!Number.isFinite(target))target=nextPollRefreshTimestamp(state.fetchedAt?.getTime?.()||now);
-  // Una scadenza già passata non si rinvia: il controllo parte subito (setTimeout minimo qui sotto).
-  state.nextPollCheckAt=target;persistPollSchedule(target);
-  pollRefreshTimer=setTimeout(refreshPollsInBackground,Math.max(1000,target-now));
-}
-function deferPollRefreshAfterFailure(){
-  schedulePollRefresh(Date.now()+POLL_REFRESH_RETRY_MS);
+async function loadPublishedPolls(){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
+  // «no-cache»: il browser chiede a GitHub Pages se il file è cambiato e, se è lo stesso, non lo riscarica.
+  try{const r=await fetch(new URL(POLLS_URL,document.baseURI),{cache:'no-cache',signal:ctrl.signal});if(!r.ok)throw new Error(`HTTP ${r.status}`);return parsePublishedPolls(await r.json())}
+  finally{clearTimeout(timer)}
 }
 
 // Input Integrity Hotfix v22.4.4 — supplemento versionato di osservazioni
@@ -2437,50 +2397,36 @@ function mergeInputHotfixSupplement(polls){
   return out;
 }
 
-async function applyFetchedPolls(polls,{sourceLabel='Fonte controllata',quiet=false}={}){
+function pollsStatusText(){return `Dati aggiornati il ${fmtDateTime(state.fetchedAt).replace(', ',' alle ')}.`}
+function applyPublishedPolls(polls,checkedAt){
   polls=mergeInputHotfixSupplement(polls);
-  const previousSig=pollArraySignature(state.polls),nextSig=pollArraySignature(polls),changed=previousSig!==nextSig,now=Date.now();
-  state.fetchedAt=new Date(now);state.nextPollCheckAt=nextPollRefreshTimestamp(now);
-  const persisted=safeStorageSet(CACHE_KEY,JSON.stringify({fetchedAt:now,nextCheckAt:state.nextPollCheckAt,polls:serializePolls(polls)}));
+  const changed=pollArraySignature(state.polls)!==pollArraySignature(polls);
+  state.fetchedAt=checkedAt;
+  safeStorageSet(CACHE_KEY,JSON.stringify({fetchedAt:checkedAt.getTime(),polls:serializePolls(polls)}));
   if(changed){
     // An update invalidates any forecast currently running and lets scheduleMonteCarlo cancel/restart the nowcast via its token.
     state.forecastToken++;state.forecastRunning=false;state.forecast=null;state.forecastFingerprint=null;state.forecastProgress=0;
     state.polls=polls;state.errorStructure=null;state.forecastCalibration=null;renderAll();
-    if(!quiet)setStatus('ok',`Sondaggi aggiornati il ${fmtAlle(state.fetchedAt)}. Prossimo controllo il ${fmtNextPollCheck(state.nextPollCheckAt)}.${persisted?'':' Il browser non permette di salvare i dati.'}`);
-  }else if(!quiet){setStatus('ok',`Nessun nuovo sondaggio. Prossimo controllo il ${fmtNextPollCheck(state.nextPollCheckAt)}.${persisted?'':' Il browser non permette di salvare i dati.'}`)}
-  schedulePollRefresh(state.nextPollCheckAt);return changed;
+  }else updateUtilityMeta();
+  setStatus('ok',pollsStatusText());return changed;
 }
-async function fetchData(force=false){
-  clearError();const cached=safeStorageGet(CACHE_KEY);let cachedObj=null;
-  if(cached){try{cachedObj=JSON.parse(cached)}catch{cachedObj=null}}
-  // La copia salvata serve solo a non lasciare la pagina vuota mentre si legge il foglio:
-  // la fonte viene interrogata a ogni apertura e la pagina si aggiorna appena arrivano i dati.
-  if(!force&&cachedObj?.polls?.length){
-    state.polls=mergeInputHotfixSupplement(deserializePolls(cachedObj.polls));state.fetchedAt=new Date(cachedObj.fetchedAt||Date.now());
-    // Controllo dovuto subito; se la scheda è in secondo piano, parte appena torna visibile.
-    state.nextPollCheckAt=Date.now();renderAll();
-    setStatus('loading',`Sondaggi salvati il ${fmtAlle(state.fetchedAt)}. Controllo se ce ne sono di nuovi…`);
-    refreshPollsInBackground();return;
+async function fetchData(){
+  if(pollsLoading)return;
+  pollsLoading=true;clearError();
+  // La copia salvata nel browser riempie la pagina mentre arriva il file, e resta se il file non arriva.
+  if(!state.polls.length){
+    let cachedObj=null;try{cachedObj=JSON.parse(safeStorageGet(CACHE_KEY)||'null')}catch{cachedObj=null}
+    if(cachedObj?.polls?.length&&cachedObj.fetchedAt){state.polls=mergeInputHotfixSupplement(deserializePolls(cachedObj.polls));state.fetchedAt=new Date(cachedObj.fetchedAt);renderAll()}
   }
-  setStatus('loading',force?'Controllo aggiornamenti in corso…':'Primo caricamento dei dati…');
-  try{const polls=await loadGViz();await applyFetchedPolls(polls,{sourceLabel:force?'Aggiornamento manuale':'Fonte controllata'})}
-  catch(e){if(cachedObj?.polls?.length){state.polls=mergeInputHotfixSupplement(deserializePolls(cachedObj.polls));state.fetchedAt=new Date(cachedObj.fetchedAt);state.nextPollCheckAt=Number(cachedObj.nextCheckAt)||nextPollRefreshTimestamp(Date.now());if(state.polls.length){renderAll();schedulePollRefresh(state.nextPollCheckAt);setStatus('error',`Fonte esterna non disponibile · dati memorizzati del ${state.fetchedAt.toLocaleString('it-IT')}`);showError((e?.message||'Errore nel caricamento')+' Viene mostrata l’ultima copia disponibile sul dispositivo.');return}}setStatus('error','Errore nel caricamento dei dati');showError((e?.message||'Errore sconosciuto')+' La dashboard ha provato sia il feed Google Visualization sia l’esportazione CSV del foglio.')}
+  setStatus('loading','Caricamento dei sondaggi…');
+  try{const {polls,checkedAt}=await loadPublishedPolls();applyPublishedPolls(polls,checkedAt);pollsLoadedAt=Date.now()}
+  catch(e){
+    console.warn('Archivio dei sondaggi non caricato:',e);
+    if(state.polls.length)setStatus('error',`Archivio dei sondaggi non raggiungibile: restano i dati del ${fmtDateTime(state.fetchedAt).replace(', ',' alle ')}.`);
+    else{setStatus('error','Errore nel caricamento dei dati');showError('Non è stato possibile caricare i sondaggi. Riprova tra qualche minuto.')}
+  }finally{pollsLoading=false}
 }
-async function refreshPollsInBackground(){
-  clearTimeout(pollRefreshTimer);pollRefreshTimer=null;
-  // Scheda in secondo piano: il controllo resta scaduto e parte appena la scheda torna visibile.
-  if(document.hidden||pollRefreshInFlight)return;
-  pollRefreshInFlight=true;
-  try{
-    const polls=await loadGViz(),changed=await applyFetchedPolls(polls,{sourceLabel:'Controllo automatico',quiet:true});
-    if(changed)setStatus('ok',`Nuovi sondaggi trovati. Modello aggiornato il ${fmtAlle(new Date())}. Prossimo controllo il ${fmtNextPollCheck(state.nextPollCheckAt)}.`);
-    else setStatus('ok',`Nessun nuovo sondaggio. Prossimo controllo il ${fmtNextPollCheck(state.nextPollCheckAt)}.`);
-  }catch(e){
-    console.warn('Controllo automatico dei sondaggi non riuscito:',e);deferPollRefreshAfterFailure();
-    setStatus('error',`Foglio dei sondaggi non raggiungibile: restano i dati del ${fmtAlle(state.fetchedAt)}. Nuovo tentativo il ${fmtNextPollCheck(state.nextPollCheckAt)}.`);
-  }finally{pollRefreshInFlight=false}
-}
-document.addEventListener('visibilitychange',()=>{if(document.hidden||!state.polls.length)return;const now=Date.now();if(Number(state.nextPollCheckAt)<=now||now-(state.fetchedAt?.getTime?.()||0)>=POLL_REFRESH_RETURN_MS)refreshPollsInBackground()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pollsLoadedAt&&Date.now()-pollsLoadedAt>=POLLS_RETURN_MS)fetchData()});
 
 function pollsInWindow(endDate,days){const end=dayKey(endDate),start=end-(days-1)*DAY;return state.polls.filter(p=>{const t=dayKey(p.date);return t>=start&&t<=end})}
 function avgAt(date,days){const rows=pollsInWindow(date,days),out={date:new Date(date),count:rows.length};for(const party of PARTIES){const vals=rows.map(r=>r[party.key]).filter(Number.isFinite);out[party.key]=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null}return out}
@@ -4457,7 +4403,7 @@ function runInternalChecks(){
 
 try{runInternalChecks()}catch(e){console.error(e);showError('Verifica interna non superata: '+e.message);setStatus('error','Errore nella verifica interna');throw e}
 
-document.getElementById('refreshBtn').addEventListener('click',()=>fetchData(true));
+document.getElementById('refreshBtn').addEventListener('click',()=>fetchData());
 document.getElementById('downloadSnapshotBtn')?.addEventListener('click',downloadSnapshotJson);
 document.getElementById('downloadPngBtn')?.addEventListener('click',downloadPreviewPng);
 document.querySelectorAll('[data-share]').forEach(el=>el.addEventListener('click',ev=>{ev.preventDefault();openShare(el.dataset.share,el)}));
@@ -4471,7 +4417,7 @@ document.querySelectorAll('[data-ai]').forEach(el=>el.addEventListener('click',e
 document.querySelectorAll('#windowControls button').forEach(b=>b.addEventListener('click',()=>{state.window=+b.dataset.win;document.querySelectorAll('#windowControls button').forEach(x=>x.classList.toggle('active',x===b));renderKPIs();renderSnapshot();renderMomentum();renderThreshold();renderLegend();renderLineChart()}));
 document.querySelectorAll('#rangeControls button').forEach(b=>b.addEventListener('click',()=>{state.range=b.dataset.range==='all'?'all':+b.dataset.range;document.querySelectorAll('#rangeControls button').forEach(x=>x.classList.toggle('active',x===b));renderLineChart()}));
 let resizeTimer;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>state.polls.length&&renderLineChart(),160)});
-purgeLegacySimulationCaches();initConstituencyUI();initReveal();fetchData(false);
+purgeLegacySimulationCaches();initConstituencyUI();initReveal();fetchData();
 let statusLayoutRaf=0;
 window.addEventListener('resize',()=>{
   if(statusLayoutRaf)return;

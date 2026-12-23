@@ -1,5 +1,14 @@
 # Changelog v22
 
+## I visitatori non contattano più il foglio Google — 23 dicembre 2026
+
+- Prima ogni visitatore leggeva il foglio dal proprio browser: con molto traffico Google avrebbe potuto bloccare le richieste.
+- Ora lo legge solo GitHub Actions, negli stessi due passaggi quotidiani che rigenerano le card social (`scripts/scarica-sondaggi.mjs`), e salva i sondaggi in `data/sondaggi.json`. La pagina carica quel file, uguale per tutti.
+- Se lo scarico non riesce o i dati non sono plausibili resta il file precedente, e il workflow risulta fallito su GitHub.
+- GitHub avvia i workflow anche con molte ore di ritardo: un controllo ogni ora fa partire lo scarico se quello dovuto (5:17 e 17:17 UTC) non c'è ancora stato, e lo ritenta se è fallito. Negli altri casi non fa nulla.
+- La pagina indica data e ora dell'ultimo scarico riuscito, non più quella della visita.
+- Nessuna modifica ai calcoli: medie, seggi, simulazioni e backtest restano identici.
+
 ## Passaggio grafico — 22 dicembre 2026
 
 - Assistenti IA: icone vettoriali di un solo colore al posto delle immagini sgranate con il fondo bianco (raccolta LobeHub Icons, licenza MIT); descrizioni più brevi.
