@@ -8,7 +8,7 @@
     ['forschungsgruppe wahlen','fg wahlen'],['forschungsgruppe wahlen e.v.','fg wahlen'],['fg wahlen','fg wahlen'],
     ['ifd allensbach','ifd allensbach'],['institut für demoskopie allensbach','ifd allensbach'],['institut fuer demoskopie allensbach','ifd allensbach'],['allensbach','ifd allensbach'],
     ['infratest dimap','infratest dimap'],['ard-deutschlandtrend / infratest dimap','infratest dimap'],
-    ['verian','verian'],['kantar public / verian','verian'],['kantar public','verian'],['pollytix','pollytix'],['yougov','yougov'],['insa','insa'],['forsa','forsa'],['gms','gms'],['ipsos','ipsos']
+    ['verian','verian'],['kantar public / verian','verian'],['kantar public','verian'],['pollytix','pollytix'],['yougov','yougov'],['insa','insa'],['forsa','forsa'],['gms','gms'],['ipsos','ipsos'],['ipsos infas','ipsos'],['verian (kantar)','verian']
   ]);
   function cleanName(value){return String(value==null?'':value).trim().toLowerCase().replace(/\s+/g,' ')}
   function normalizeInstituteName(value){const k=cleanName(value);return ALIASES.get(k)||k}

@@ -13,6 +13,7 @@ on:
       - index.html
       - scripts/generate-social-cards.mjs
       - scripts/scarica-sondaggi.mjs
+      - scripts/integra-wahlrecht.mjs
       - .github/workflows/update-social-cards.yml
 
 permissions:
@@ -53,11 +54,18 @@ jobs:
         with:
           node-version: "20"
 
+      # Se Wahlrecht.de non risponde lo scarico prosegue con le integrazioni già salvate.
+      - name: Read recent polls from Wahlrecht
+        continue-on-error: true
+        run: python3 tools/verify_wahlrecht_source.py polls --out /tmp/wahlrecht.json
+
       # Unico punto in cui si legge il foglio Google: i visitatori leggono data/sondaggi.json.
       # Se lo scarico fallisce resta il file precedente; il workflow prosegue e fallisce alla fine.
       - name: Download polls from the source sheet
         id: polls
         continue-on-error: true
+        env:
+          WAHLRECHT_FILE: /tmp/wahlrecht.json
         run: node scripts/scarica-sondaggi.mjs
 
       - name: Install Playwright
@@ -78,7 +86,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/sondaggi.json index.html social-card-bundestag-v2.png social-card-bundestag-instagram-v2.png share-*.html
+          git add data/sondaggi.json data/integrazioni-wahlrecht.json index.html social-card-bundestag-v2.png social-card-bundestag-instagram-v2.png share-*.html
           if git diff --cached --quiet; then
             echo "Polls and social cards already current"
             exit 0

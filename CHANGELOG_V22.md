@@ -1,5 +1,13 @@
 # Changelog v22
 
+## Sondaggi mancanti completati da Wahlrecht.de — 23 dicembre 2026
+
+- Nel foglio di Wahlen in Deutschland non compare più Verian dopo il 21 maggio 2025, e mancano alcuni pollytix. Ora lo scarico li completa con Wahlrecht.de (`scripts/integra-wahlrecht.mjs`).
+- Il foglio ha sempre la precedenza: si aggiunge un sondaggio solo se lì non c'è. Se arriva più tardi, l'integrazione si toglie da sola.
+- Le integrazioni sono elencate in `data/integrazioni-wahlrecht.json` e in tabella riportano fonte, metodo, campione e periodo.
+- Righe incomplete o con una somma lontana da 100 vengono scartate. Se Wahlrecht.de non risponde restano le integrazioni già salvate.
+- La formula della media, le simulazioni e i backtest non cambiano: cambiano i sondaggi in ingresso, e quindi la stima di oggi.
+
 ## I visitatori non contattano più il foglio Google — 23 dicembre 2026
 
 - Prima ogni visitatore leggeva il foglio dal proprio browser: con molto traffico Google avrebbe potuto bloccare le richieste.

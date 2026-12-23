@@ -12,6 +12,39 @@ import verify_wahlrecht_source as V
 
 FIX = ROOT / "tests" / "fixtures" / "wahlrecht" / "unit"
 
+class WahlrechtValuesTests(unittest.TestCase):
+    """Valori letti dalle pagine vere salvate il 28/08/2026."""
+    REAL = ROOT / "tests" / "fixtures" / "wahlrecht" / "2026-08-28"
+
+    def setUp(self):
+        self.main = (self.REAL / "main.html").read_text(encoding="utf-8")
+        self.other = (self.REAL / "weitere-umfragen.html").read_text(encoding="utf-8")
+
+    def test_main_values_follow_the_institute_column(self):
+        polls = {p["institute"]: p for p in V.parse_main_polls(self.main)}
+        self.assertEqual(set(polls), set(V.REQUIRED_PRIMARY))
+        got = [polls["Verian"][k] for k in V.POLL_PARTIES]
+        self.assertEqual(got, [20, 28, 13, 16, 12, 2, 4, None])
+        self.assertEqual(polls["Verian"]["sample"], "1.451")
+        self.assertIsNone(polls["Forsa"]["bsw"])
+        self.assertEqual(polls["INSA"]["union"], 20.5)
+
+    def test_other_values_include_bsw_from_the_last_column(self):
+        polls = V.parse_other_polls(self.other, "2025-02-24")
+        first = polls[0]
+        self.assertEqual((first["institute"], first["date"]), ("pollytix", "2026-08-21"))
+        self.assertEqual([first[k] for k in V.POLL_PARTIES], [20, 28, 15, 13, 11, 4, 5, None])
+        self.assertTrue(all(p["date"] >= "2025-02-24" for p in polls))
+
+    def test_shifted_column_is_refused(self):
+        broken = self.main.replace("<td>22,5 %</td>", "", 1)
+        with self.assertRaises(V.ParserSanityError):
+            V.parse_main_polls(broken)
+
+    def test_implausible_sum_is_discarded(self):
+        broken = self.main.replace("<td>22,5 %</td>", "<td>42,5 %</td>", 1)
+        self.assertNotIn("Allensbach", {p["institute"] for p in V.parse_main_polls(broken)})
+
 class WahlrechtParserTests(unittest.TestCase):
     def setUp(self):
         self.main = (FIX / "main.html").read_text(encoding="utf-8")

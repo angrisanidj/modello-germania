@@ -5,11 +5,14 @@
 // Se lo scarico fallisce o i dati non sono plausibili il file esistente resta com'è e lo script esce con errore.
 import { readFile, writeFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { integrate } from './integra-wahlrecht.mjs';
 
 const SHEET_ID = '1aT2f8yc8p9-XjOqFCTQ1nDeP5GEORu9QZDOtUwF8smI';
 const GID = '2003908598';
 const BASE = process.env.SHEET_BASE_URL || `https://docs.google.com/spreadsheets/d/${SHEET_ID}`;
 const OUT = process.env.POLLS_FILE || 'data/sondaggi.json';
+const EXTRA = process.env.EXTRA_FILE || 'data/integrazioni-wahlrecht.json';
+const WAHLRECHT = process.env.WAHLRECHT_FILE; // scritto da tools/verify_wahlrecht_source.py polls
 const RANGES = ['A9:Z', 'A8:Z', 'A10:Z'];
 
 const html = await readFile('index.html', 'utf8');
@@ -76,7 +79,9 @@ const clean = v => Number.isFinite(v) ? Math.round(v * 1000) / 1000 : null;
 const COLUMNS = ['date', 'institute', 'client', 'method', 'fieldwork', 'sample', 'source', 'sourceUrl', ...PARTY_KEYS];
 
 const polls = await download();
-const rows = polls.map(p => COLUMNS.map(k => k === 'date' ? civil(p.date) : PARTY_KEYS.includes(k) ? clean(p[k]) : (p[k] || '')));
+const toRow = p => COLUMNS.map(k => PARTY_KEYS.includes(k) ? clean(p[k]) : (p[k] || ''));
+const sheet = polls.map(p => ({ ...p, date: civil(p.date) }));
+const rows = sheet.map(toRow);
 const newest = rows.at(-1)[0];
 
 let previous = null;
@@ -86,9 +91,10 @@ try { previous = JSON.parse(await readFile(OUT, 'utf8')); } catch { /* primo sca
 const problems = [];
 if (rows.length < 200) problems.push(`solo ${rows.length} sondaggi`);
 if (newest > civil(new Date(Date.now() + 2 * 86400000))) problems.push(`ultimo sondaggio nel futuro (${newest})`);
-if (previous?.rows?.length) {
-  if (rows.length < previous.rows.length * 0.97) problems.push(`i sondaggi scendono da ${previous.rows.length} a ${rows.length}`);
-  if (newest < previous.rows.at(-1)[0]) problems.push(`l'ultimo sondaggio torna dal ${previous.rows.at(-1)[0]} al ${newest}`);
+const before = (previous?.rows || []).filter(r => r[COLUMNS.indexOf('source')] !== 'Wahlrecht.de'); // solo il foglio
+if (before.length) {
+  if (rows.length < before.length * 0.97) problems.push(`i sondaggi scendono da ${before.length} a ${rows.length}`);
+  if (newest < before.at(-1)[0]) problems.push(`l'ultimo sondaggio torna dal ${before.at(-1)[0]} al ${newest}`);
 }
 for (const p of polls.slice(-20)) {
   const v = PARTY_KEYS.map(k => p[k]).filter(Number.isFinite), sum = v.reduce((a, b) => a + b, 0);
@@ -96,9 +102,22 @@ for (const p of polls.slice(-20)) {
 }
 if (problems.length) { console.error('Scarico scartato, resta il file precedente:\n- ' + problems.join('\n- ')); process.exit(1); }
 
+// Sondaggi presenti solo su Wahlrecht.de. Se oggi il sito non è stato letto restano le integrazioni già salvate.
+let known = [], fresh = [];
+try { known = JSON.parse(await readFile(EXTRA, 'utf8')).polls; } catch (e) { if (e.code !== 'ENOENT') throw e; }
+if (WAHLRECHT) try { fresh = JSON.parse(await readFile(WAHLRECHT, 'utf8')).polls; } catch { console.log('::warning title=Wahlrecht::Sito non letto: restano le integrazioni già salvate.'); }
+const { added, mismatches } = integrate(sheet, known, fresh);
+for (const m of mismatches) console.log(`::warning title=Valori diversi::${m.institute} ${m.date}: ${m.diff.join('; ')}. Resta il valore del foglio.`);
+const isNew = p => !known.some(k => k.date === p.date && k.institute === p.institute);
+for (const p of added.filter(isNew)) console.log(`Aggiunto da Wahlrecht.de: ${p.institute} ${p.date}`);
+await writeFile(EXTRA, '{"note":"Sondaggi presenti su Wahlrecht.de e assenti dal foglio Google. File aggiornato da scripts/scarica-sondaggi.mjs.","polls":[\n' + added.map(p => JSON.stringify(p)).join(',\n') + '\n]}\n');
+// «Altri» resta vuoto come nel foglio: il modello lo ricava per differenza.
+rows.push(...added.map(p => toRow({ ...p, client: p.client || '—', source: 'Wahlrecht.de' })));
+rows.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+
 const now = new Date().toISOString();
 const same = JSON.stringify(previous?.rows) === JSON.stringify(rows);
-const head = { version: 1, source: 'Wahlen in Deutschland, Sonntagsfrage Bundestagswahl', checkedAt: now, changedAt: same ? previous.changedAt : now, columns: COLUMNS };
+const head = { version: 1, source: 'Wahlen in Deutschland, Sonntagsfrage Bundestagswahl; integrazioni da Wahlrecht.de', checkedAt: now, changedAt: same ? previous.changedAt : now, columns: COLUMNS };
 // Una riga per sondaggio: nella cronologia di GitHub si vede quali sono entrati.
 await writeFile(OUT, JSON.stringify(head).slice(0, -1) + ',"rows":[\n' + rows.map(r => JSON.stringify(r)).join(',\n') + '\n]}\n');
-console.log(`${rows.length} sondaggi, ultimo del ${newest}; ${same ? 'nessuna novità' : 'dati cambiati'}`);
+console.log(`${rows.length} sondaggi (${added.length} da Wahlrecht.de), ultimo del ${rows.at(-1)[0]}; ${same ? 'nessuna novità' : 'dati cambiati'}`);

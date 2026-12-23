@@ -259,6 +259,100 @@ def parse_other_page(html: str):
     }
     return observations,profile
 
+# --- Valori dei sondaggi, per completare il foglio usato dalla dashboard -----------------
+POLL_PARTIES = ["union","afd","spd","gruene","linke","bsw","fdp","fw"]
+PARTY_LABELS = {
+    "cducsu":"union","afd":"afd","spd":"spd","grune":"gruene","linke":"linke","dielinke":"linke",
+    "bsw":"bsw","fdp":"fdp","fw":"fw","freiewahler":"fw","sonstige":"other",
+}
+METHODS = {"T":"Telefonisch","O":"Online-Panel","F":"Face to face","TOM":"Telefon/Online","TSM":"Telefon/SMS-Online"}
+
+def _pct(value: str) -> float | None:
+    m=re.search(r"(\d+(?:,\d+)?)\s*%",_clean(value))
+    return float(m.group(1).replace(",",".")) if m else None
+
+def _survey(value: str) -> dict:
+    """«T • 1.451 19.08.–25.08.» -> metodo, campione, periodo."""
+    text=_clean(value)
+    m=re.match(r"(TOM|TSM|T|O|F)\b",text)
+    n=re.search(r"\b(\d{1,2}\.\d{3}|\d{3,4})\b(?!\.)",text)
+    f=re.search(r"\d{2}\.\d{2}\.\s*[–-]\s*\d{2}\.\d{2}\.",text)
+    return {"method":METHODS.get(m.group(1),"") if m else "","sample":n.group(1) if n else "","fieldwork":f.group(0) if f else ""}
+
+def _checked_poll(poll: dict, other: float | None):
+    """Scarta le righe lette male: a differenza di una data, un valore sbagliato entra nella media."""
+    vals=[poll[k] for k in POLL_PARTIES if poll.get(k) is not None]
+    core=all(poll.get(k) is not None for k in ("union","afd","spd","gruene","linke"))
+    total=sum(vals)+(other or 0)
+    if core and other is not None and 97 <= total <= 103 and max(vals) <= 60:
+        return poll
+    print(f"::warning title=Wahlrecht::{poll['institute']} {poll['date']} scartato, somma {total:g}")
+    return None
+
+def parse_main_polls(html: str) -> list[dict]:
+    """Ultimo sondaggio di ciascuno degli otto istituti della pagina principale, con i valori."""
+    for table in extract_tables(html):
+        rows={_fold(_row_first(r)):r for r in table}
+        inst=rows.get("institut");dates=next((r for k,r in rows.items() if k.startswith("veroffentl")),None)
+        if inst and dates and sum(canonical_primary(c) is not None for c in inst)>=5:
+            break
+    else:
+        raise ParserSanityError("main page: poll table not found")
+    parties={PARTY_LABELS[k]:r for k,r in rows.items() if k in PARTY_LABELS}
+    missing=[k for k in ("union","afd","spd","gruene","linke","bsw","fdp","other") if k not in parties]
+    if missing:
+        raise ParserSanityError("main page: missing party rows "+", ".join(missing))
+    # Ogni riga deve avere le stesse colonne dell'intestazione, altrimenti i valori slitterebbero di istituto.
+    for name,r in [("date",dates),*parties.items()]:
+        if len(r)!=len(inst):
+            raise ParserSanityError(f"main page: row {name} has {len(r)} cells, header {len(inst)}")
+    survey=rows.get("erhebung") or []
+    out=[]
+    for i,cell in enumerate(inst):
+        name=canonical_primary(cell);d=parse_date_text(dates[i])
+        if not name or not d:
+            continue
+        poll={"date":d,"institute":name,"client":"",**_survey(survey[i] if i<len(survey) else ""),"sourceUrl":MAIN_URL}
+        poll.update({k:_pct(parties[k][i]) if k in parties else None for k in POLL_PARTIES})
+        poll=_checked_poll(poll,_pct(parties["other"][i]))
+        if poll:
+            out.append(poll)
+    return out
+
+def parse_other_polls(html: str, since: str) -> list[dict]:
+    """Sondaggi della pagina «weitere Umfragen» pubblicati da «since» in poi, con i valori."""
+    for table in extract_tables(html):
+        header=next((r for r in table if {"institut","datum","afd"}.issubset({_fold(c) for c in r})),None)
+        if header:
+            break
+    else:
+        raise ParserSanityError("other page: poll table not found")
+    col={_fold(c):i for i,c in enumerate(header)}
+    out=[]
+    for r in table:
+        if len(r)!=len(header) or "bundestagswahl" in _fold(_row_first(r)):
+            continue
+        d=parse_date_text(r[col["datum"]])
+        if not d or d<since:
+            continue
+        client=_clean(r[col["auftraggeber"]]);name=canonical_other(r[col["institut"]])
+        poll={"date":d,"institute":name,"client":"" if _fold(client)==_fold(name) else client,**_survey(r[col["befragte"]]),"sourceUrl":OTHER_URL}
+        poll.update({k:None for k in POLL_PARTIES})
+        for label,i in col.items():
+            if PARTY_LABELS.get(label) in POLL_PARTIES:
+                poll[PARTY_LABELS[label]]=_pct(r[i])
+        # L'ultima colonna raccoglie anche BSW e FW: «BSW 4 % Sonst. 4 %».
+        rest=_clean(r[col["sonstige"]])
+        for label,key in (("BSW","bsw"),("FW","fw")):
+            m=re.search(rf"\b{label}\b\s*(\d+(?:,\d+)?\s*%)",rest)
+            if m:
+                poll[key]=_pct(m.group(1))
+        m=re.search(r"Sonst\w*\.?\s*(\d+(?:,\d+)?\s*%)",rest)
+        poll=_checked_poll(poll,_pct(m.group(1)) if m else _pct(rest))
+        if poll:
+            out.append(poll)
+    return out
+
 def _day(s: str) -> date:
     return date.fromisoformat(s)
 
@@ -476,6 +570,13 @@ def cmd_live(args):
         })
     print(f"Guard A live OK: baseline={baseline_name} asOfDate={manifest['asOfDate']} eligible={len(manifest['eligible'])}")
 
+def cmd_polls(args):
+    main=fetch_url(MAIN_URL);other=fetch_url(OTHER_URL)
+    snapshot_profile(main,other)  # stessi controlli di plausibilità della certificazione
+    polls=parse_main_polls(main)+parse_other_polls(other,args.since)
+    write_json(Path(args.out),{"checkedAt":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),"polls":polls})
+    print(f"Wahlrecht: letti {len(polls)} sondaggi con i valori")
+
 def cmd_apply_candidate(args):
     current_path=Path(args.current)
     candidate_path=Path(args.candidate)
@@ -500,6 +601,10 @@ def build_parser():
     q.add_argument("--candidate",required=True)
     q.add_argument("--report")
     q.set_defaults(func=cmd_live)
+    q=sub.add_parser("polls")
+    q.add_argument("--out",required=True)
+    q.add_argument("--since",default="2025-02-24")
+    q.set_defaults(func=cmd_polls)
     q=sub.add_parser("apply-candidate")
     q.add_argument("--current",default="data/source-verification.json")
     q.add_argument("--candidate",required=True)
