@@ -1,5 +1,11 @@
 # Changelog v22
 
+## Mappa dei collegi sulla media dei sondaggi — 23 dicembre 2026
+
+- La mappa mostrava una sola delle 50.000 simulazioni, con le sue variazioni regionali casuali: bastava un decimo di punto in un sondaggio per spostare i primi posti dell'AfD tra 106 e 168. Ora segue la media dei sondaggi.
+- Lo stesso vale per l'elenco dei collegi in bilico e per l'assegnazione dei seggi. Nel dettaglio resta la quota di simulazioni in cui il partito arriva primo.
+- Emiciclo, intervalli, probabilità e backtest non cambiano.
+
 ## Sondaggi mancanti completati da Wahlrecht.de — 23 dicembre 2026
 
 - Nel foglio di Wahlen in Deutschland non compare più Verian dopo il 21 maggio 2025, e mancano alcuni pollytix. Ora lo scarico li completa con Wahlrecht.de (`scripts/integra-wahlrecht.mjs`).
