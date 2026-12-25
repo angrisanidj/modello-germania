@@ -1,4 +1,4 @@
-{"version":1,"source":"Wahlen in Deutschland, Sonntagsfrage Bundestagswahl; integrazioni da Wahlrecht.de","checkedAt":"2026-12-24T17:41:19.291Z","changedAt":"2026-12-23T10:56:29.668Z","columns":["date","institute","client","method","fieldwork","sample","source","sourceUrl","union","afd","spd","gruene","linke","bsw","fdp","fw","other"],"rows":[
+{"version":1,"source":"Wahlen in Deutschland, Sonntagsfrage Bundestagswahl; integrazioni da Wahlrecht.de","checkedAt":"2026-12-25T05:41:15.021Z","changedAt":"2026-12-23T10:56:29.668Z","columns":["date","institute","client","method","fieldwork","sample","source","sourceUrl","union","afd","spd","gruene","linke","bsw","fdp","fw","other"],"rows":[
 ["2017-09-14","Infratest dimap","ARD","","","","","",37,12,20,7.5,9,null,9.5,null,null],
 ["2017-09-19","IfD Allensbach","FAZ","","","","","",36.5,10,22,8,9,null,11,null,null],
 ["2017-09-21","FG Wahlen","ZDF","","","","","",36,11,21.5,8,8.5,null,10,null,null],
