@@ -1,4 +1,4 @@
-{"version":1,"source":"Wahlen in Deutschland, Sonntagsfrage Bundestagswahl; integrazioni da Wahlrecht.de","checkedAt":"2026-12-27T17:41:02.976Z","changedAt":"2026-12-23T10:56:29.668Z","columns":["date","institute","client","method","fieldwork","sample","source","sourceUrl","union","afd","spd","gruene","linke","bsw","fdp","fw","other"],"rows":[
+{"version":1,"source":"Wahlen in Deutschland, Sonntagsfrage Bundestagswahl; integrazioni da Wahlrecht.de","checkedAt":"2026-12-28T05:41:23.175Z","changedAt":"2026-12-28T05:41:23.175Z","columns":["date","institute","client","method","fieldwork","sample","source","sourceUrl","union","afd","spd","gruene","linke","bsw","fdp","fw","other"],"rows":[
 ["2017-09-14","Infratest dimap","ARD","","","","","",37,12,20,7.5,9,null,9.5,null,null],
 ["2017-09-19","IfD Allensbach","FAZ","","","","","",36.5,10,22,8,9,null,11,null,null],
 ["2017-09-21","FG Wahlen","ZDF","","","","","",36,11,21.5,8,8.5,null,10,null,null],
@@ -137,7 +137,7 @@
 ["2018-04-27","FG Wahlen","ZDF","","","","","",34,13,20,13,10,null,7,null,null],
 ["2018-04-28","Emnid","BILD am Sonntag","","","","","",32,14,18,12,11,null,9,null,null],
 ["2018-04-30","Forsa","RTL, n-tv","","","","","",34,12,17,13,10,null,9,null,null],
-["2018-04-30","INSA","BILD","","","","","",33,15,17,12.5,11,null,10,null,null],
+["2018-04-30","INSA","BILD","","","","","",33,15.5,17,11.5,10.5,null,9,null,null],
 ["2018-05-05","Emnid","BILD am Sonntag","","","","","",34,14,17,12,10,null,8,null,null],
 ["2018-05-07","Forsa","RTL, n-tv","","","","","",34,13,18,11,10,null,9,null,null],
 ["2018-05-08","INSA","BILD","","","","","",32.5,15.5,17,11.5,10.5,null,8.5,null,null],
@@ -2271,7 +2271,7 @@
 ["2026-08-29","INSA","BILD am Sonntag","","","","","",20,29,12,13,10,4,4,null,null],
 ["2026-09-01","Forsa","RTL, n-tv","","","","","",21,28,12,16,12,null,4,null,null],
 ["2026-09-01","INSA","BILD","","","","","",20.5,29,12,13.5,10.5,3.5,4.5,null,null],
-["2026-09-02","Ipsos","DER SPIEGEL","","","","","",21,28,12,15,13,3,5,null,null],
+["2026-09-02","Ipsos","DER SPIEGEL","","","","","",21,27,12,15,13,3,5,null,null],
 ["2026-09-03","Infratest dimap","ARD","","","","","",21,27,13,15,12,null,4,null,null],
 ["2026-09-05","INSA","BILD am Sonntag","","","","","",20,28,13,13,10,4,4,null,null],
 ["2026-09-08","Forsa","RTL, n-tv","","","","","",21,28,12,16,11,3,4,null,null],
@@ -2336,7 +2336,7 @@
 ["2026-12-01","Forsa","RTL, n-tv","","","","","",21,26,13,16,11,null,4,null,null],
 ["2026-12-01","INSA","BILD","","","","","",19.5,28,14.5,14.5,9.5,3,4.5,null,null],
 ["2026-12-03","Infratest dimap","ARD","","","","","",20,27,13,16,11,null,3,null,null],
-["2026-12-03","pollytix","—","","","","","",19,29,16,14,11,4,5,null,null],
+["2026-12-03","pollytix","—","","","","","",19,29,16,14,9,4,5,null,null],
 ["2026-12-05","INSA","BILD am Sonntag","","","","","",20,28,15,15,10,3,4,null,null],
 ["2026-12-07","GMS","—","","","","","",21,28,13,16,10,2,3,1,null],
 ["2026-12-08","Forsa","RTL, n-tv","","","","","",21,26,14,16,10,null,4,null,null],
